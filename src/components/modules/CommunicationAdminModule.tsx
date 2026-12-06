@@ -5,6 +5,8 @@ import {
   Copy,
   Database,
   Download,
+  ExternalLink,
+  Globe,
   MessageSquare,
   Plus,
   Printer,
@@ -24,6 +26,7 @@ import {
 } from '../../types';
 import { apiFetch } from '../../utils/api';
 import { getGoogleDriveDirectUrl } from '../../utils/drive';
+import { parseUsefulWebsites, toSafeHttpUrl, type UsefulWebsite } from '../public/views/WebsitesView';
 import { PrintReportShell } from '../PrintReportShell';
 
 interface SansthaMember {
@@ -59,7 +62,7 @@ export function CommunicationAdminModule({
   assignedClasses = [],
   onSettingsSaved,
 }: {
-  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'settings' | 'backup';
+  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'websites' | 'settings' | 'backup';
   role: UserRole;
   assignedClasses?: string[];
   onSettingsSaved?: () => void;
@@ -137,6 +140,15 @@ export function CommunicationAdminModule({
   // Settings
   const [settings, setSettings] = useState<Record<string, string>>({});
 
+  // Useful Websites quick form
+  const [wForm, setWForm] = useState({
+    title: '',
+    url: '',
+    category: 'शासन व शिक्षण',
+    description: '',
+  });
+  const [savingWebsites, setSavingWebsites] = useState(false);
+
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
 
@@ -152,7 +164,7 @@ export function CommunicationAdminModule({
       setGallery(await apiFetch<GalleryItem[]>('/api/gallery'));
     } else if (section === 'admissions' && isAdmin) {
       setAdmissions(await apiFetch<Admission[]>('/api/admissions'));
-    } else if (section === 'settings' && isSuperAdmin) {
+    } else if ((section === 'settings' || section === 'websites') && isSuperAdmin) {
       const home = await apiFetch<{ settings: Record<string, string> }>('/api/public/home');
       setSettings(home.settings);
     } else if (section === 'backup' && isSuperAdmin) {
@@ -566,6 +578,186 @@ export function CommunicationAdminModule({
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* USEFUL WEBSITES MANAGEMENT */}
+      {section === 'websites' && isSuperAdmin && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <Globe className="w-5 h-5 text-blue-700" /> उपयुक्त वेबसाईट लिंक व्यवस्थापन
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              सार्वजनिक वेबसाईटवरील &quot;उपयुक्त वेबसाईट&quot; टॅबमध्ये दिसणाऱ्या शैक्षणिक व शासकीय वेबसाईटच्या लिंक्स येथून जोडा किंवा काढून टाका.
+            </p>
+          </div>
+
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              setError('');
+              setMsg('');
+              const safeUrl = toSafeHttpUrl(wForm.url);
+              if (!safeUrl) {
+                setError('कृपया वैध वेबसाईट लिंक (उदा. https://example.com) प्रविष्ट करा.');
+                return;
+              }
+              setSavingWebsites(true);
+              try {
+                const current = parseUsefulWebsites(settings.useful_websites);
+                const next: UsefulWebsite[] = [
+                  ...current,
+                  {
+                    id: `web_${Date.now()}`,
+                    title: wForm.title.trim(),
+                    url: safeUrl,
+                    category: wForm.category.trim() || 'उपयुक्त लिंक',
+                    description: wForm.description.trim(),
+                  },
+                ];
+                const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                  method: 'PUT',
+                  body: JSON.stringify({ useful_websites: JSON.stringify(next) }),
+                });
+                setSettings(updated);
+                onSettingsSaved?.();
+                setWForm({ title: '', url: '', category: wForm.category, description: '' });
+                setMsg('नवीन उपयुक्त वेबसाईट लिंक यशस्वीरित्या जोडली.');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'वेबसाईट लिंक जोडताना त्रुटी आली.');
+              } finally {
+                setSavingWebsites(false);
+              }
+            }}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+          >
+            <div className="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">वेबसाईटचे नाव *</label>
+                <input
+                  required
+                  placeholder="उदा. बालभारती ई-पुस्तके"
+                  value={wForm.title}
+                  onChange={(e) => setWForm({ ...wForm, title: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">वेबसाईट लिंक (URL) *</label>
+                <input
+                  required
+                  placeholder="https://cart.ebalbharati.in"
+                  value={wForm.url}
+                  onChange={(e) => setWForm({ ...wForm, url: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">विभाग / वर्गवारी</label>
+                <input
+                  list="useful-web-categories"
+                  placeholder="उदा. शासन व शिक्षण"
+                  value={wForm.category}
+                  onChange={(e) => setWForm({ ...wForm, category: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <datalist id="useful-web-categories">
+                  <option value="शासन व शिक्षण" />
+                  <option value="अभ्यास व पुस्तके" />
+                  <option value="परीक्षा व शिष्यवृत्ती" />
+                  <option value="विद्यार्थी व पालक" />
+                  <option value="इतर उपयुक्त लिंक" />
+                </datalist>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">थोडक्यात माहिती (ऐच्छिक)</label>
+              <input
+                placeholder="वेबसाईटचा उपयोग थोडक्यात लिहा..."
+                value={wForm.description}
+                onChange={(e) => setWForm({ ...wForm, description: e.target.value })}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingWebsites}
+                className="px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-4 h-4" /> वेबसाईट लिंक जोडा
+              </button>
+            </div>
+          </form>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {parseUsefulWebsites(settings.useful_websites).length === 0 ? (
+              <div className="sm:col-span-2 lg:col-span-3 p-6 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+                सध्या कोणतीही उपयुक्त वेबसाईट लिंक जोडलेली नाही. वरील फॉर्ममधून नवीन लिंक जोडा.
+              </div>
+            ) : (
+              parseUsefulWebsites(settings.useful_websites).map((site, idx) => {
+                const safeUrl = toSafeHttpUrl(site.url);
+                return (
+                  <div
+                    key={site.id || idx}
+                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 text-[10px] font-bold">
+                          {site.category || 'उपयुक्त लिंक'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={savingWebsites}
+                          onClick={async () => {
+                            setError('');
+                            setMsg('');
+                            setSavingWebsites(true);
+                            try {
+                              const current = parseUsefulWebsites(settings.useful_websites);
+                              const next = current.filter((_, i) => i !== idx);
+                              const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                                method: 'PUT',
+                                body: JSON.stringify({ useful_websites: JSON.stringify(next) }),
+                              });
+                              setSettings(updated);
+                              onSettingsSaved?.();
+                              setMsg('वेबसाईट लिंक काढून टाकली.');
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : 'लिंक काढताना त्रुटी आली.');
+                            } finally {
+                              setSavingWebsites(false);
+                            }
+                          }}
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer disabled:opacity-50"
+                          title="लिंक काढून टाका"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">{site.title}</h4>
+                      {site.description && (
+                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{site.description}</p>
+                      )}
+                      {safeUrl && (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 break-all"
+                        >
+                          {safeUrl} <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}

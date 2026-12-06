@@ -602,6 +602,43 @@ async function seedInitialData(): Promise<void> {
     secretary_designation: 'सचिव, नॅशनल एज्युकेशन सोसायटी सिल्लोड',
     secretary_image: '',
     sanstha_committee: '[]',
+    useful_websites: JSON.stringify([
+      {
+        id: 'web_1',
+        title: 'बालभारती ई-पुस्तके (eBalbharati)',
+        url: 'https://cart.ebalbharati.in',
+        category: 'अभ्यास व पुस्तके',
+        description: 'इयत्ता १ ली ते १२ वी ची सर्व पाठ्यपुस्तके मोफत PDF स्वरूपात डाउनलोड करा.',
+      },
+      {
+        id: 'web_2',
+        title: 'दीक्षा (DIKSHA) डिजिटल शिक्षण',
+        url: 'https://diksha.gov.in',
+        category: 'अभ्यास व पुस्तके',
+        description: 'क्यूआर कोड आधारित डिजिटल धडे, व्हिडिओ व शैक्षणिक साहित्य.',
+      },
+      {
+        id: 'web_3',
+        title: 'महाराष्ट्र शासन निर्णय (GR)',
+        url: 'https://gr.maharashtra.gov.in',
+        category: 'शासन व शिक्षण',
+        description: 'शालेय शिक्षण विभागाचे अधिकृत शासन निर्णय व परिपत्रके.',
+      },
+      {
+        id: 'web_4',
+        title: 'महाराष्ट्र राज्य परीक्षा परिषद (MSCE)',
+        url: 'https://www.mscepune.in',
+        category: 'परीक्षा व शिष्यवृत्ती',
+        description: 'इयत्ता ५ वी व ८ वी शिष्यवृत्ती परीक्षा माहिती, अर्ज व निकाल.',
+      },
+      {
+        id: 'web_5',
+        title: 'महाडीबीटी (MahaDBT) शिष्यवृत्ती पोर्टल',
+        url: 'https://mahadbt.maharashtra.gov.in',
+        category: 'परीक्षा व शिष्यवृत्ती',
+        description: 'शासकीय विद्यार्थी शिष्यवृत्ती व आर्थिक सहाय्य ऑनलाइन अर्ज.',
+      },
+    ]),
   };
 
   await dbTransaction(async (tx) => {

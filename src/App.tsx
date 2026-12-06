@@ -15,6 +15,7 @@ import { NoticesView } from './components/public/views/NoticesView';
 import { ParentsView } from './components/public/views/ParentsView';
 import { StudentsView } from './components/public/views/StudentsView';
 import { TeachersView } from './components/public/views/TeachersView';
+import { WebsitesView } from './components/public/views/WebsitesView';
 import {
   type AuthUser,
   type Exam,
@@ -74,8 +75,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [publicRoute]);
 
-  useEffect(() => {
+  function refreshPublicHome() {
     apiFetch<HomePayload>('/api/public/home').then(setHomeData).catch(() => {});
+  }
+
+  useEffect(() => {
+    refreshPublicHome();
     apiFetch<StudyMaterial[]>('/api/public/materials').then(setMaterials).catch(() => {});
     apiFetch<LibraryBook[]>('/api/public/library').then(setBooks).catch(() => {});
     apiFetch<Exam[]>('/api/public/exams').then(setExams).catch(() => {});
@@ -114,7 +119,10 @@ export default function App() {
           darkMode={darkMode}
           onToggleLang={() => setLang((l) => (l === 'mr' ? 'en' : 'mr'))}
           onToggleDark={() => setDarkMode((d) => !d)}
-          onGoHome={() => setViewMode('public')}
+          onGoHome={() => {
+            refreshPublicHome();
+            setViewMode('public');
+          }}
           onLogout={handleLogout}
         />
       ) : (
@@ -163,6 +171,7 @@ export default function App() {
               {publicRoute === 'notices' && <NoticesView notices={notices} />}
               {publicRoute === 'gallery' && <GalleryView gallery={gallery} />}
               {publicRoute === 'admissions' && <AdmissionsView />}
+              {publicRoute === 'websites' && <WebsitesView settings={s} />}
               {publicRoute === 'contact' && <ContactView settings={s} onOpenLogin={handleOpenLogin} />}
             </main>
           </div>

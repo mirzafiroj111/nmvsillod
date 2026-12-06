@@ -8,6 +8,7 @@ import {
   ClipboardList,
   CreditCard,
   Database,
+  ExternalLink,
   FileSpreadsheet,
   Globe,
   GraduationCap,
@@ -139,6 +140,7 @@ export function DashboardShell({
           : []),
         ...(isSuperAdmin
           ? [
+              { id: 'websites', label: 'उपयुक्त वेबसाईट लिंक', icon: ExternalLink },
               { id: 'settings', label: 'वेबसाईट नियंत्रण (CMS)', icon: Settings },
               { id: 'backup', label: 'बॅकअप व इतिहास', icon: Database },
             ]
@@ -333,6 +335,7 @@ export function DashboardShell({
                 activeTab === 'whatsapp' ||
                 activeTab === 'gallery' ||
                 activeTab === 'admissions' ||
+                activeTab === 'websites' ||
                 activeTab === 'settings' ||
                 activeTab === 'backup') && (
                 <CommunicationAdminModule
