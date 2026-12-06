@@ -909,6 +909,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                     <th className="p-2">नाव</th>
                     <th className="p-2">इयत्ता</th>
                     <th className="p-2">तुकडी</th>
+                    <th className="p-2">धर्म / जात / संवर्ग</th>
                     <th className="p-2">मोबाईल</th>
                   </tr>
                 </thead>
@@ -920,6 +921,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                       <td className="p-2">{r.full_name}</td>
                       <td className="p-2">{r.class_name}</td>
                       <td className="p-2">{r.division}</td>
+                      <td className="p-2">{[r.religion, r.caste, r.category].filter(Boolean).join(' / ') || '-'}</td>
                       <td className="p-2 font-mono-num">{r.parent_mobile}</td>
                     </tr>
                   ))}

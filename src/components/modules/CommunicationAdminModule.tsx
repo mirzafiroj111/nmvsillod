@@ -6,6 +6,7 @@ import {
   Database,
   Download,
   MessageSquare,
+  Plus,
   Printer,
   Settings,
   Share2,
@@ -22,7 +23,25 @@ import {
   type UserRole,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { getGoogleDriveDirectUrl } from '../../utils/drive';
 import { PrintReportShell } from '../PrintReportShell';
+
+interface SansthaMember {
+  id: string;
+  name: string;
+  designation: string;
+  photo_url: string;
+}
+
+function parseCommittee(raw?: string): SansthaMember[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 interface AuditRow {
   id: number;
@@ -146,10 +165,15 @@ export function CommunicationAdminModule({
   }, [loadData]);
 
   async function uploadFile(file: File, onDone: (url: string) => void) {
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await apiFetch<{ url: string }>('/api/upload', { method: 'POST', body: fd });
-    onDone(res.url);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiFetch<{ url: string }>('/api/upload', { method: 'POST', body: fd });
+      onDone(res.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'फाईल अपलोड करताना त्रुटी आली.');
+    }
   }
 
   function buildWhatsAppMessage(): string {
@@ -616,13 +640,13 @@ export function CommunicationAdminModule({
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
                   <div className="w-16 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.school_logo ? (
-                      <img src={settings.school_logo} alt="शाळा लोगो" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
+                      <img src={getGoogleDriveDirectUrl(settings.school_logo)} alt="शाळा लोगो" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
                     ) : (
                       <span className="text-[11px] text-slate-400 text-center px-1">डीफॉल्ट लोगो</span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0 space-y-1">
-                    <label className="block text-xs font-semibold">शाळेचा लोगो अपलोड करा</label>
+                    <label className="block text-xs font-semibold">शाळेचा लोगो अपलोड करा (PNG/JPG)</label>
                     <input
                       type="file"
                       accept=".jpg,.jpeg,.png,.webp"
@@ -643,7 +667,7 @@ export function CommunicationAdminModule({
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
                   <div className="w-24 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.hero_image ? (
-                      <img src={settings.hero_image} alt="शाळा इमारत" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      <img src={getGoogleDriveDirectUrl(settings.hero_image)} alt="शाळा इमारत" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-[11px] text-slate-400">फोटो नाही</span>
                     )}
@@ -683,7 +707,7 @@ export function CommunicationAdminModule({
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
                   <div className="w-20 h-20 rounded-xl border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.principal_image ? (
-                      <img src={settings.principal_image} alt="मुख्याध्यापक" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      <img src={getGoogleDriveDirectUrl(settings.principal_image)} alt="मुख्याध्यापक" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-xs text-slate-400">फोटो</span>
                     )}
@@ -708,10 +732,277 @@ export function CommunicationAdminModule({
               </div>
             </div>
 
-            {/* 3. School Welcome, History, Vision, Mission, Features, Activities, Achievements */}
+            {/* 3. President & Secretary PNG Photos for Home Page */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+              <div>
+                <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+                  ३. संस्थेचे अध्यक्ष व सचिव (मुखपृष्ठासाठी PNG फोटो व माहिती)
+                </h3>
+                <p className="text-xs text-slate-500 mt-1.5">
+                  मुखपृष्ठावर (Home Page) दर्शविण्यासाठी संस्थेचे अध्यक्ष व सचिव यांचे पारदर्शक PNG किंवा नेहमीचे फोटो अपलोड करा किंवा Google Drive लिंक पेस्ट करा.
+                </p>
+              </div>
+              <div className="grid lg:grid-cols-2 gap-5">
+                {/* President */}
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <p className="text-xs font-bold text-orange-700 dark:text-orange-400">संस्थेचे अध्यक्ष</p>
+                  <div className="flex items-start gap-4">
+                    <div className="w-24 h-28 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                      {settings.president_image ? (
+                        <img
+                          src={getGoogleDriveDirectUrl(settings.president_image)}
+                          alt="अध्यक्ष"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-[11px] text-slate-400 text-center px-1">PNG फोटो</span>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <label className="block text-[11px] font-semibold mb-0.5">अध्यक्षांचे नाव</label>
+                        <input
+                          value={settings.president_name || ''}
+                          onChange={(e) => setSettings({ ...settings, president_name: e.target.value })}
+                          placeholder="मा. अध्यक्ष महोदय"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold mb-0.5">पद / हुद्दा</label>
+                        <input
+                          value={settings.president_designation || ''}
+                          onChange={(e) => setSettings({ ...settings, president_designation: e.target.value })}
+                          placeholder="अध्यक्ष, नॅशनल एज्युकेशन सोसायटी सिल्लोड"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold">PNG / फोटो अपलोड करा किंवा Google Drive लिंक</label>
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, president_image: url })));
+                      }}
+                      className="w-full text-xs"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
+                        value={settings.president_image || ''}
+                        onChange={(e) => setSettings({ ...settings, president_image: e.target.value })}
+                        className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      {settings.president_image && (
+                        <button
+                          type="button"
+                          onClick={() => setSettings((p) => ({ ...p, president_image: '' }))}
+                          className="px-2.5 py-1 text-[11px] text-red-600 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+                        >
+                          काढा
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Secretary */}
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <p className="text-xs font-bold text-blue-800 dark:text-blue-400">संस्थेचे सचिव</p>
+                  <div className="flex items-start gap-4">
+                    <div className="w-24 h-28 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                      {settings.secretary_image ? (
+                        <img
+                          src={getGoogleDriveDirectUrl(settings.secretary_image)}
+                          alt="सचिव"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-[11px] text-slate-400 text-center px-1">PNG फोटो</span>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <label className="block text-[11px] font-semibold mb-0.5">सचिवांचे नाव</label>
+                        <input
+                          value={settings.secretary_name || ''}
+                          onChange={(e) => setSettings({ ...settings, secretary_name: e.target.value })}
+                          placeholder="मा. सचिव महोदय"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold mb-0.5">पद / हुद्दा</label>
+                        <input
+                          value={settings.secretary_designation || ''}
+                          onChange={(e) => setSettings({ ...settings, secretary_designation: e.target.value })}
+                          placeholder="सचिव, नॅशनल एज्युकेशन सोसायटी सिल्लोड"
+                          className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold">PNG / फोटो अपलोड करा किंवा Google Drive लिंक</label>
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, secretary_image: url })));
+                      }}
+                      className="w-full text-xs"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
+                        value={settings.secretary_image || ''}
+                        onChange={(e) => setSettings({ ...settings, secretary_image: e.target.value })}
+                        className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      {settings.secretary_image && (
+                        <button
+                          type="button"
+                          onClick={() => setSettings((p) => ({ ...p, secretary_image: '' }))}
+                          className="px-2.5 py-1 text-[11px] text-red-600 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+                        >
+                          काढा
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Sanstha Karyakarini (Executive Committee) */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <div>
+                  <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400">
+                    ४. संस्था कार्यकारणी मंडळ (फोटो व पद व्यवस्थापन)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    येथून संस्थेच्या कार्यकारणी सदस्यांचे नाव, पद (उदा. उपाध्यक्ष, कोषाध्यक्ष, सदस्य) व PNG/JPG फोटो जोडा किंवा बदला.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const list = parseCommittee(settings.sanstha_committee);
+                    const next: SansthaMember[] = [
+                      ...list,
+                      { id: `member_${Date.now()}`, name: '', designation: 'सदस्य', photo_url: '' },
+                    ];
+                    setSettings({ ...settings, sanstha_committee: JSON.stringify(next) });
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> नवीन कार्यकारणी सदस्य जोडा
+                </button>
+              </div>
+
+              {parseCommittee(settings.sanstha_committee).length === 0 ? (
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+                  अद्याप कोणताही कार्यकारणी सदस्य जोडलेला नाही. वरील &quot;नवीन कार्यकारणी सदस्य जोडा&quot; बटणावर क्लिक करून सदस्य जोडा.
+                </div>
+              ) : (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {parseCommittee(settings.sanstha_committee).map((member, idx) => {
+                    const updateMember = (patch: Partial<SansthaMember>) => {
+                      const list = parseCommittee(settings.sanstha_committee);
+                      const updated = list.map((m, i) => (i === idx ? { ...m, ...patch } : m));
+                      setSettings((p) => ({ ...p, sanstha_committee: JSON.stringify(updated) }));
+                    };
+                    const removeMember = () => {
+                      const list = parseCommittee(settings.sanstha_committee);
+                      const filtered = list.filter((_, i) => i !== idx);
+                      setSettings((p) => ({ ...p, sanstha_committee: JSON.stringify(filtered) }));
+                    };
+                    return (
+                      <div key={member.id || idx} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[11px] font-bold text-slate-500">सदस्य क्र. {idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={removeMember}
+                            className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                            title="सदस्य काढून टाका"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <div className="w-20 h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                            {member.photo_url ? (
+                              <img
+                                src={getGoogleDriveDirectUrl(member.photo_url)}
+                                alt={member.name || 'सदस्य'}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <span className="text-[11px] text-slate-400 text-center px-1">फोटो</span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <div>
+                              <label className="block text-[11px] font-semibold mb-0.5">सदस्याचे पूर्ण नाव</label>
+                              <input
+                                value={member.name}
+                                onChange={(e) => updateMember({ name: e.target.value })}
+                                placeholder="उदा. श्री. ..."
+                                className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold mb-0.5">पद (Designation)</label>
+                              <input
+                                value={member.designation}
+                                onChange={(e) => updateMember({ designation: e.target.value })}
+                                placeholder="उदा. उपाध्यक्ष / कोषाध्यक्ष / विश्वस्त / सदस्य"
+                                className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <input
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.webp"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) uploadFile(f, (url) => updateMember({ photo_url: url }));
+                            }}
+                            className="w-full text-xs"
+                          />
+                          <input
+                            placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
+                            value={member.photo_url}
+                            onChange={(e) => updateMember({ photo_url: e.target.value })}
+                            className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-[11px] text-slate-500">
+                टीप: बदल केल्यानंतर खालील &quot;वेबसाईटचे सर्व बदल जतन करा&quot; बटणावर क्लिक करणे आवश्यक आहे.
+              </p>
+            </div>
+
+            {/* 5. School Welcome, History, Vision, Mission, Features, Activities, Achievements */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
-                ३. शाळेची माहिती, इतिहास, वैशिष्ट्ये, उपक्रम व यश
+                ५. शाळेची माहिती, इतिहास, वैशिष्ट्ये, उपक्रम, यश व पालक सूचना
               </h3>
               <div>
                 <label className="block text-xs font-semibold mb-1">स्वागत शीर्षक</label>
@@ -747,12 +1038,22 @@ export function CommunicationAdminModule({
                 <label className="block text-xs font-semibold mb-1">विद्यार्थ्यांचे यश (प्रत्येक ओळीवर: शीर्षक | सविस्तर माहिती)</label>
                 <textarea rows={3} value={settings.achievements_text || ''} onChange={(e) => setSettings({ ...settings, achievements_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">पालकांसाठी मार्गदर्शक सूचना (प्रत्येक ओळीवर: शीर्षक | सविस्तर सूचना)</label>
+                <textarea
+                  rows={4}
+                  value={settings.parent_guidelines || ''}
+                  onChange={(e) => setSettings({ ...settings, parent_guidelines: e.target.value })}
+                  placeholder="शाळेची वेळ व शिस्त | विद्यार्थ्यांनी शाळेत वेळेवर उपस्थित राहावे."
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
             </div>
 
-            {/* 4. Contact & Map */}
+            {/* 6. Contact & Map */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
-                ४. संपर्क माहिती व नकाशा
+                ६. संपर्क माहिती व नकाशा
               </h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>

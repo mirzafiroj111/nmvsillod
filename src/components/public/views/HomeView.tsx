@@ -1,7 +1,25 @@
 import { useEffect, useState } from 'react';
-import { Award, BookOpen, Calendar, ChevronLeft, ChevronRight, PlayCircle, Users } from 'lucide-react';
+import { Award, BookOpen, Calendar, ChevronLeft, ChevronRight, User, Users } from 'lucide-react';
 import type { GalleryItem, Notice, Teacher } from '../../../types';
+import { getGoogleDriveDirectUrl } from '../../../utils/drive';
 import type { PublicPageId } from '../PublicHeader';
+
+interface SansthaMember {
+  id: string;
+  name: string;
+  designation: string;
+  photo_url: string;
+}
+
+function parseCommittee(raw?: string): SansthaMember[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 interface HomeViewProps {
   settings: Record<string, string>;
@@ -15,14 +33,13 @@ interface HomeViewProps {
 
 export function HomeView({
   settings: s,
-  teachers,
   notices,
   gallery,
   stats,
   onRouteChange,
-  onOpenLogin,
 }: HomeViewProps) {
   const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg';
+  const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
 
   // Slideshow state for photo gallery / banner
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -75,7 +92,7 @@ export function HomeView({
           <div className="lg:col-span-5">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/25 aspect-[4/3] bg-slate-900 group">
               <img
-                src={slideItems[currentSlide]?.media_url || heroImg}
+                src={getGoogleDriveDirectUrl(slideItems[currentSlide]?.media_url || heroImg)}
                 alt="School Slide"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -152,6 +169,117 @@ export function HomeView({
         </div>
       </section>
 
+      {/* Sanstha Leadership: President & Secretary (PNG-ready Showcase) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">
+              {s.mandal_name || 'नॅशनल एज्युकेशन सोसायटी सिल्लोड संचालित'}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              संस्थेचे नेतृत्व व कार्यकारणी
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onRouteChange('about')}
+            className="text-sm font-bold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer inline-flex items-center gap-1"
+          >
+            संपूर्ण कार्यकारणी पहा <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* President Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 flex flex-col sm:flex-row items-center gap-6">
+            <div className="w-40 h-44 sm:w-44 sm:h-48 rounded-2xl bg-gradient-to-b from-orange-50 via-amber-50/40 to-blue-50 dark:from-slate-800 dark:via-slate-850 dark:to-slate-950 border border-orange-200/70 dark:border-slate-700 flex items-end justify-center overflow-hidden shrink-0 px-2 pt-2">
+              {s.president_image ? (
+                <img
+                  src={getGoogleDriveDirectUrl(s.president_image)}
+                  alt={s.president_name || 'संस्थेचे अध्यक्ष'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain object-bottom drop-shadow-md"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-orange-500/70">
+                  <User className="w-16 h-16" />
+                </div>
+              )}
+            </div>
+            <div className="text-center sm:text-left space-y-2 flex-1">
+              <span className="inline-block px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold">
+                संस्थेचे अध्यक्ष
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                {s.president_name || 'मा. अध्यक्ष महोदय'}
+              </h3>
+              <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                {s.president_designation || 'अध्यक्ष, नॅशनल एज्युकेशन सोसायटी सिल्लोड'}
+              </p>
+            </div>
+          </div>
+
+          {/* Secretary Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 flex flex-col sm:flex-row items-center gap-6">
+            <div className="w-40 h-44 sm:w-44 sm:h-48 rounded-2xl bg-gradient-to-b from-blue-50 via-indigo-50/40 to-emerald-50 dark:from-slate-800 dark:via-slate-850 dark:to-slate-950 border border-blue-200/70 dark:border-slate-700 flex items-end justify-center overflow-hidden shrink-0 px-2 pt-2">
+              {s.secretary_image ? (
+                <img
+                  src={getGoogleDriveDirectUrl(s.secretary_image)}
+                  alt={s.secretary_name || 'संस्थेचे सचिव'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain object-bottom drop-shadow-md"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-blue-500/70">
+                  <User className="w-16 h-16" />
+                </div>
+              )}
+            </div>
+            <div className="text-center sm:text-left space-y-2 flex-1">
+              <span className="inline-block px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold">
+                संस्थेचे सचिव
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                {s.secretary_name || 'मा. सचिव महोदय'}
+              </h3>
+              <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                {s.secretary_designation || 'सचिव, नॅशनल एज्युकेशन सोसायटी सिल्लोड'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {committeeMembers.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {committeeMembers.slice(0, 8).map((member, idx) => (
+              <div
+                key={member.id || idx}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm space-y-2.5"
+              >
+                <div className="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-950 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-end justify-center p-1">
+                  {member.photo_url ? (
+                    <img
+                      src={getGoogleDriveDirectUrl(member.photo_url)}
+                      alt={member.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain object-bottom"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <User className="w-10 h-10" />
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-slate-900 dark:text-white line-clamp-1">{member.name}</p>
+                  <p className="text-xs font-semibold text-orange-600 dark:text-orange-400 line-clamp-1">{member.designation}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Notices Preview & Quick Features */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl">
@@ -212,7 +340,7 @@ export function HomeView({
         {/* Large Featured Slideshow Container */}
         <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 aspect-[16/7] bg-slate-900 group">
           <img
-            src={slideItems[currentSlide]?.media_url || heroImg}
+            src={getGoogleDriveDirectUrl(slideItems[currentSlide]?.media_url || heroImg)}
             alt="Gallery Slide"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"

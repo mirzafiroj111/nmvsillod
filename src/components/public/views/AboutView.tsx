@@ -1,18 +1,35 @@
-import { Award, BookOpen, CheckCircle2, History, Target, Users } from 'lucide-react';
+import { Award, CheckCircle2, History, Target, User, Users } from 'lucide-react';
 import type { Teacher } from '../../../types';
+import { getGoogleDriveDirectUrl } from '../../../utils/drive';
+
+interface SansthaMember {
+  id: string;
+  name: string;
+  designation: string;
+  photo_url: string;
+}
+
+function parseCommittee(raw?: string): SansthaMember[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 interface AboutViewProps {
   settings: Record<string, string>;
   teachers: Teacher[];
 }
 
-export function AboutView({ settings: s, teachers }: AboutViewProps) {
-  const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg';
-  const principalImg = s.principal_image || '/src/assets/images/principal_portrait_1796319759327.jpg';
+export function AboutView({ settings: s }: AboutViewProps) {
+  const heroImg = getGoogleDriveDirectUrl(s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg');
+  const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
 
   const features = (s.features_text || '').split('\n').filter(Boolean);
   const activities = (s.activities_text || '').split('\n').filter(Boolean);
-  const achievements = (s.achievements_text || '').split('\n').filter(Boolean);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-16">
@@ -100,6 +117,108 @@ export function AboutView({ settings: s, teachers }: AboutViewProps) {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Sanstha Karyakarini Mandal */}
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">
+              {s.mandal_name || 'नॅशनल एज्युकेशन सोसायटी सिल्लोड संचालित'}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Users className="w-6 h-6 text-blue-800 dark:text-blue-400" /> संस्था कार्यकारणी मंडळ
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-5 shadow-xs">
+            <div className="w-36 h-40 rounded-2xl bg-gradient-to-b from-orange-50 to-blue-50 dark:from-slate-800 dark:to-slate-950 border border-orange-200/70 dark:border-slate-700 overflow-hidden flex items-end justify-center shrink-0 p-1">
+              {s.president_image ? (
+                <img
+                  src={getGoogleDriveDirectUrl(s.president_image)}
+                  alt={s.president_name || 'संस्थेचे अध्यक्ष'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain object-bottom"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-orange-500/70">
+                  <User className="w-14 h-14" />
+                </div>
+              )}
+            </div>
+            <div className="text-center sm:text-left space-y-1.5">
+              <span className="inline-block px-3 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-xs font-bold">
+                संस्थेचे अध्यक्ष
+              </span>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                {s.president_name || 'मा. अध्यक्ष महोदय'}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {s.president_designation || 'अध्यक्ष, नॅशनल एज्युकेशन सोसायटी सिल्लोड'}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-5 shadow-xs">
+            <div className="w-36 h-40 rounded-2xl bg-gradient-to-b from-blue-50 to-emerald-50 dark:from-slate-800 dark:to-slate-950 border border-blue-200/70 dark:border-slate-700 overflow-hidden flex items-end justify-center shrink-0 p-1">
+              {s.secretary_image ? (
+                <img
+                  src={getGoogleDriveDirectUrl(s.secretary_image)}
+                  alt={s.secretary_name || 'संस्थेचे सचिव'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain object-bottom"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-blue-500/70">
+                  <User className="w-14 h-14" />
+                </div>
+              )}
+            </div>
+            <div className="text-center sm:text-left space-y-1.5">
+              <span className="inline-block px-3 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold">
+                संस्थेचे सचिव
+              </span>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                {s.secretary_name || 'मा. सचिव महोदय'}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {s.secretary_designation || 'सचिव, नॅशनल एज्युकेशन सोसायटी सिल्लोड'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {committeeMembers.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            {committeeMembers.map((member, idx) => (
+              <div
+                key={member.id || idx}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 text-center space-y-3 shadow-xs"
+              >
+                <div className="w-28 h-32 mx-auto rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-950 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-end justify-center p-1">
+                  {member.photo_url ? (
+                    <img
+                      src={getGoogleDriveDirectUrl(member.photo_url)}
+                      alt={member.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain object-bottom"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <User className="w-12 h-12" />
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">{member.name}</h3>
+                  <p className="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5">{member.designation}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

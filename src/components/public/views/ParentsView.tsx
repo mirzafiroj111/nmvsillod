@@ -25,24 +25,27 @@ export function ParentsView({ notices, settings: s }: ParentsViewProps) {
             <Users className="w-5 h-5 text-purple-600" /> पालकांसाठी मार्गदर्शक सूचना
           </h2>
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-              <h4 className="font-bold text-slate-900 dark:text-white text-sm">शाळेची वेळ व शिस्त</h4>
-              <p className="text-slate-600 dark:text-slate-300">
-                विद्यार्थ्यांनी शाळेत वेळेवर (सकाळी १०:०० पूर्वी) उपस्थित राहावे. गणवेश स्वच्छ व नीटनेटका असावा.
-              </p>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-              <h4 className="font-bold text-slate-900 dark:text-white text-sm">पालक-शिक्षक सभा (PTA)</h4>
-              <p className="text-slate-600 dark:text-slate-300">
-                प्रत्येक महिन्याच्या शेवटी पालक-शिक्षक सहविचार सभा आयोजित केली जाते. पालकांनी अवश्य उपस्थित राहावे.
-              </p>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-              <h4 className="font-bold text-slate-900 dark:text-white text-sm">डिजिटल हजेरी व प्रगती</h4>
-              <p className="text-slate-600 dark:text-slate-300">
-                पालक आपल्या पाल्याच्या हजेरी व गुणांची माहिती पाहण्यासाठी पालक लॉगिन करू शकतात.
-              </p>
-            </div>
+            {(
+              (s.parent_guidelines && s.parent_guidelines.trim()) ||
+              'शाळेची वेळ व शिस्त | विद्यार्थ्यांनी शाळेत वेळेवर (सकाळी १०:०० पूर्वी) उपस्थित राहावे. गणवेश स्वच्छ व नीटनेटका असावा.\nपालक-शिक्षक सभा (PTA) | प्रत्येक महिन्याच्या शेवटी पालक-शिक्षक सहविचार सभा आयोजित केली जाते. पालकांनी अवश्य उपस्थित राहावे.\nडिजिटल हजेरी व प्रगती | पालक आपल्या पाल्याच्या हजेरी व गुणांची माहिती पाहण्यासाठी पालक लॉगिन करू शकतात.'
+            )
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line, idx) => {
+                const pipeIdx = line.indexOf('|');
+                const title = pipeIdx >= 0 ? line.slice(0, pipeIdx).trim() : '';
+                const desc = pipeIdx >= 0 ? line.slice(pipeIdx + 1).trim() : line;
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs"
+                  >
+                    {title && <h4 className="font-bold text-slate-900 dark:text-white text-sm">{title}</h4>}
+                    <p className="text-slate-600 dark:text-slate-300">{desc}</p>
+                  </div>
+                );
+              })}
           </div>
         </div>
 
