@@ -1,0 +1,6 @@
+{
+  "name": "राष्ट्रीय मराठी विद्यालय, सिल्लोड",
+  "description": "राष्ट्रीय मराठी विद्यालय, सिल्लोड – स्मार्ट डिजिटल स्कूल व्यवस्थापन प्रणाली (Smart Digital School Management System)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

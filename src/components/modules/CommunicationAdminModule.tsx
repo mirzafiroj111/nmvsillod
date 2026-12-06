@@ -1,0 +1,865 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  CheckCircle,
+  Cloud,
+  Copy,
+  Database,
+  Download,
+  MessageSquare,
+  Printer,
+  Settings,
+  Share2,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import {
+  GALLERY_CATEGORIES,
+  SCHOOL_CLASSES,
+  type Admission,
+  type GalleryItem,
+  type Notice,
+  type Student,
+  type UserRole,
+} from '../../types';
+import { apiFetch } from '../../utils/api';
+import { PrintReportShell } from '../PrintReportShell';
+
+interface AuditRow {
+  id: number;
+  username: string;
+  role: string;
+  action: string;
+  entity: string;
+  details: string;
+  created_at: string;
+}
+
+export function CommunicationAdminModule({
+  initialSection,
+  role,
+  assignedClasses = [],
+  onSettingsSaved,
+}: {
+  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'settings' | 'backup';
+  role: UserRole;
+  assignedClasses?: string[];
+  onSettingsSaved?: () => void;
+}) {
+  const [section, setSection] = useState(initialSection);
+  useEffect(() => setSection(initialSection), [initialSection]);
+
+  const isAdmin = role === 'super_admin' || role === 'principal';
+  const isSuperAdmin = role === 'super_admin';
+  const isTeacher = role === 'teacher';
+  const teacherHasNoClasses = isTeacher && assignedClasses.length === 0;
+  const availableClasses = isTeacher ? assignedClasses : SCHOOL_CLASSES;
+
+  const [dbStatus, setDbStatus] = useState<{ isPostgres: boolean; databaseUrlConfigured: boolean; supabaseStorageConfigured: boolean } | null>(null);
+
+  useEffect(() => {
+    if (section === 'backup' && isSuperAdmin) {
+      apiFetch<{ isPostgres: boolean; databaseUrlConfigured: boolean; supabaseStorageConfigured: boolean }>('/api/db/status')
+        .then(setDbStatus)
+        .catch(() => {});
+    }
+  }, [section, isSuperAdmin]);
+
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+
+  // Notices
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [nForm, setNForm] = useState({
+    title: '',
+    notice_date: new Date().toISOString().slice(0, 10),
+    expiry_date: '',
+    content: '',
+    target_class: isTeacher ? assignedClasses[0] || '' : 'सर्व',
+    target_audience: isTeacher ? 'parents' : 'all',
+    is_important: false,
+    attachment_url: '',
+  });
+  const [printNotice, setPrintNotice] = useState<Notice | null>(null);
+
+  // WhatsApp Generator
+  const [waStudents, setWaStudents] = useState<Student[]>([]);
+  const [waTemplate, setWaTemplate] = useState('absent');
+  const [waStudent, setWaStudent] = useState('');
+  const [waClass, setWaClass] = useState(isTeacher ? assignedClasses[0] || '' : 'इयत्ता ५ वी');
+  const [waDate, setWaDate] = useState(new Date().toISOString().slice(0, 10));
+  const [waCustomNote, setWaCustomNote] = useState('');
+  const [waPhone, setWaPhone] = useState('');
+
+  useEffect(() => {
+    if (!isTeacher) return;
+    const defCls = assignedClasses[0] || '';
+    setNForm((p) => ({
+      ...p,
+      target_class: assignedClasses.includes(p.target_class) ? p.target_class : defCls,
+      target_audience: p.target_audience === 'students' ? 'students' : 'parents',
+    }));
+    setWaClass((prev) => (assignedClasses.includes(prev) ? prev : defCls));
+  }, [isTeacher, assignedClasses]);
+
+  // Gallery
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [gForm, setGForm] = useState({
+    title: '',
+    category: GALLERY_CATEGORIES[0],
+    media_type: 'photo',
+    media_url: '',
+    event_date: new Date().toISOString().slice(0, 10),
+    description: '',
+  });
+
+  // Admissions
+  const [admissions, setAdmissions] = useState<Admission[]>([]);
+
+  // Settings
+  const [settings, setSettings] = useState<Record<string, string>>({});
+
+  // Audit Logs
+  const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
+
+  const loadData = useCallback(async () => {
+    setError('');
+    if (section === 'notices') {
+      setNotices(await apiFetch<Notice[]>('/api/notices'));
+    } else if (section === 'whatsapp') {
+      apiFetch<{ students: Student[] }>('/api/students?limit=300')
+        .then((res) => setWaStudents(res.students))
+        .catch(() => {});
+    } else if (section === 'gallery') {
+      setGallery(await apiFetch<GalleryItem[]>('/api/gallery'));
+    } else if (section === 'admissions' && isAdmin) {
+      setAdmissions(await apiFetch<Admission[]>('/api/admissions'));
+    } else if (section === 'settings' && isSuperAdmin) {
+      const home = await apiFetch<{ settings: Record<string, string> }>('/api/public/home');
+      setSettings(home.settings);
+    } else if (section === 'backup' && isSuperAdmin) {
+      setAuditLogs(await apiFetch<AuditRow[]>('/api/audit-logs'));
+    }
+  }, [section, isAdmin, isSuperAdmin]);
+
+  useEffect(() => {
+    loadData().catch(() => {});
+  }, [loadData]);
+
+  async function uploadFile(file: File, onDone: (url: string) => void) {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await apiFetch<{ url: string }>('/api/upload', { method: 'POST', body: fd });
+    onDone(res.url);
+  }
+
+  function buildWhatsAppMessage(): string {
+    const schoolHeader = '*नॅशनल मराठी विद्यालय, सिल्लोड*\n';
+    switch (waTemplate) {
+      case 'absent':
+        return `${schoolHeader}प्रिय पालक,\nआपला पाल्य *${waStudent || '[विद्यार्थ्याचे नाव]'}* (${waClass}) आज दिनांक ${waDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
+      case 'exam':
+        return `${schoolHeader}📢 *परीक्षा सूचना*\n${waClass} मधील सर्व विद्यार्थ्यांना कळविण्यात येते की, आगामी परीक्षा दिनांक ${waDate} पासून सुरू होत आहे. ${waCustomNote}`;
+      case 'result':
+        return `${schoolHeader}📊 *निकाल सूचना*\n${waClass} चा परीक्षा निकाल दिनांक ${waDate} रोजी जाहीर करण्यात आला आहे. पालक पोर्टलवर जाऊन गुणपत्रक पहावे. ${waCustomNote}`;
+      case 'meeting':
+        return `${schoolHeader}🤝 *पालक-शिक्षक सभा*\nदिनांक ${waDate} रोजी सकाळी ११:०० वाजता ${waClass} ची पालक सभा आयोजित केली आहे. सर्व पालकांनी उपस्थित राहावे.`;
+      case 'holiday':
+        return `${schoolHeader}📅 *सुट्टीची सूचना*\nदिनांक ${waDate} रोजी शाळेस सुट्टी राहील. ${waCustomNote}`;
+      case 'homework':
+        return `${schoolHeader}📚 *गृहपाठ सूचना*\n${waClass} साठी आजचा गृहपाठ: ${waCustomNote || '[गृहपाठ तपशील]'}. दिनांक: ${waDate}.`;
+      case 'event':
+        return `${schoolHeader}🎉 *शाळेतील कार्यक्रम*\nदिनांक ${waDate} रोजी शाळेत विशेष कार्यक्रम आयोजित केला आहे. ${waCustomNote}`;
+      default:
+        return `${schoolHeader}📌 *महत्त्वाची घोषणा*\n${waCustomNote}`;
+    }
+  }
+
+  async function handleExportBackup() {
+    const data = await apiFetch<Record<string, unknown>>('/api/backup/export');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rmv_sillod_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg('संपूर्ण डेटाबेस बॅकअप फाईल डाउनलोड झाली.');
+  }
+
+  async function handleRestoreBackup(file: File) {
+    setError('');
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      const res = await apiFetch<{ message: string }>('/api/backup/restore', {
+        method: 'POST',
+        body: JSON.stringify(json),
+      });
+      setMsg(res.message);
+      loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'बॅकअप पुनर्संचयित करताना त्रुटी आली.');
+    }
+  }
+
+  if (printNotice) {
+    return (
+      <div className="space-y-4">
+        <div className="flex gap-3 no-print">
+          <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer">
+            <Printer className="w-4 h-4" /> A4 सूचना पत्र प्रिंट करा
+          </button>
+          <button type="button" onClick={() => setPrintNotice(null)} className="px-4 py-2 rounded-xl border text-xs cursor-pointer">मागे जा</button>
+        </div>
+        <PrintReportShell title="अधिकृत शाळा सूचना पत्र" subtitle={`दिनांक: ${printNotice.notice_date}`}>
+          <div className="py-4 space-y-4">
+            <h3 className="text-lg font-bold text-center underline">{printNotice.title}</h3>
+            <p className="text-xs text-slate-500 text-center">संबंधित वर्ग: {printNotice.target_class}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-line">{printNotice.content}</p>
+          </div>
+        </PrintReportShell>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {msg && <div className="p-3 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 text-xs text-green-700">{msg}</div>}
+      {error && <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 text-xs text-red-700">{error}</div>}
+
+      {/* NOTICES */}
+      {section === 'notices' && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold">
+              {isTeacher ? 'माझ्या वर्गातील पालक व विद्यार्थी सूचना' : 'सूचना फलक व्यवस्थापन'}
+            </h2>
+            {isTeacher && assignedClasses.length > 0 && (
+              <p className="text-xs text-slate-500">
+                फक्त तुमच्या वर्गातील ({assignedClasses.join(', ')}) पालक व विद्यार्थ्यांना सूचना पाठवता येतील.
+              </p>
+            )}
+          </div>
+          {teacherHasNoClasses && (
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-semibold">
+              तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
+            </div>
+          )}
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              setError('');
+              setMsg('');
+              try {
+                await apiFetch('/api/notices', { method: 'POST', body: JSON.stringify(nForm) });
+                setMsg('नवीन सूचना प्रसिद्ध केली.');
+                setNForm({ ...nForm, title: '', content: '', attachment_url: '' });
+                loadData();
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'सूचना प्रसिद्ध करताना त्रुटी आली.');
+              }
+            }}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+          >
+            <div className="grid sm:grid-cols-3 gap-3">
+              <input required placeholder="सूचनेचे शीर्षक" value={nForm.title} onChange={(e) => setNForm({ ...nForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={nForm.notice_date} onChange={(e) => setNForm({ ...nForm, notice_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" placeholder="मुदत दिनांक" value={nForm.expiry_date} onChange={(e) => setNForm({ ...nForm, expiry_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={nForm.target_class} onChange={(e) => setNForm({ ...nForm, target_class: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
+                {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
+                {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <select value={nForm.target_audience} onChange={(e) => setNForm({ ...nForm, target_audience: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                {!isTeacher && <option value="all">सर्वांसाठी</option>}
+                <option value="parents">{isTeacher ? 'माझ्या वर्गातील पालक' : 'फक्त पालक'}</option>
+                <option value="students">{isTeacher ? 'माझ्या वर्गातील विद्यार्थी' : 'फक्त विद्यार्थी'}</option>
+                {!isTeacher && <option value="teachers">फक्त शिक्षक</option>}
+              </select>
+              <label className="flex items-center gap-2 text-xs font-semibold">
+                <input type="checkbox" checked={nForm.is_important} onChange={(e) => setNForm({ ...nForm, is_important: e.target.checked })} />
+                महत्त्वाची सूचना हायलाइट करा
+              </label>
+            </div>
+            <textarea required rows={3} placeholder="सूचनेचा सविस्तर मजकूर" value={nForm.content} onChange={(e) => setNForm({ ...nForm, content: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <div className="flex flex-wrap items-center gap-3">
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setNForm((p) => ({ ...p, attachment_url: url })))} className="text-xs" />
+              <button type="submit" disabled={teacherHasNoClasses} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">सूचना प्रसिद्ध करा</button>
+            </div>
+          </form>
+
+          <div className="space-y-3">
+            {notices.map((n) => (
+              <div key={n.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap justify-between items-start gap-3">
+                <div>
+                  <p className="text-xs text-slate-500">{n.notice_date} · {n.target_class} {n.is_important ? '· महत्त्वाची' : ''}</p>
+                  <h4 className="font-bold text-sm mt-1">{n.title}</h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{n.content}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const txt = `*नॅशनल मराठी विद्यालय, सिल्लोड*\n📢 *${n.title}*\n${n.content}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+                    }}
+                    className="p-1.5 text-green-700 hover:bg-green-50 rounded cursor-pointer"
+                    title="WhatsApp शेअर"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={() => setPrintNotice(n)} className="p-1.5 text-slate-600 hover:bg-slate-100 rounded cursor-pointer" title="प्रिंट">
+                    <Printer className="w-4 h-4" />
+                  </button>
+                  {isAdmin && (
+                    <button type="button" onClick={async () => { await apiFetch(`/api/notices/${n.id}`, { method: 'DELETE' }); loadData(); }} className="p-1.5 text-red-600 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* WHATSAPP MESSAGE BUILDER */}
+      {section === 'whatsapp' && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold">
+              {isTeacher ? 'माझ्या वर्गातील पालक WhatsApp संदेश प्रणाली' : 'मराठी WhatsApp संदेश प्रणाली'}
+            </h2>
+            {isTeacher && assignedClasses.length > 0 && (
+              <p className="text-xs text-slate-500">
+                फक्त तुमच्या वर्गातील ({assignedClasses.join(', ')}) विद्यार्थी निवडा व पालकांना थेट मराठी संदेश पाठवा.
+              </p>
+            )}
+          </div>
+          {teacherHasNoClasses && (
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-semibold">
+              तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
+            </div>
+          )}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 grid lg:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              {waStudents.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    {isTeacher ? 'माझ्या वर्गातील विद्यार्थी निवडा (पालक मोबाईल आपोआप भरेल)' : 'विद्यार्थी निवडा (ऐच्छिक)'}
+                  </label>
+                  <select
+                    defaultValue=""
+                    onChange={(e) => {
+                      const s = waStudents.find((st) => st.id === Number(e.target.value));
+                      if (s) {
+                        setWaStudent(s.full_name);
+                        setWaClass(s.class_name);
+                        setWaPhone(s.parent_mobile || '');
+                      }
+                    }}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  >
+                    <option value="">-- विद्यार्थी निवडा --</option>
+                    {waStudents.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.full_name} ({s.class_name} {s.division} · {s.parent_mobile || 'मोबाईल नाही'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <label className="block text-xs font-semibold">संदेश प्रकार निवडा</label>
+              <select value={waTemplate} onChange={(e) => setWaTemplate(e.target.value)} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                <option value="absent">विद्यार्थी अनुपस्थिती सूचना</option>
+                <option value="exam">परीक्षा वेळापत्रक सूचना</option>
+                <option value="result">निकाल जाहीर सूचना</option>
+                <option value="meeting">पालक-शिक्षक सभा</option>
+                <option value="holiday">सुट्टीची सूचना</option>
+                <option value="homework">गृहपाठ सूचना</option>
+                <option value="event">शाळेतील कार्यक्रम</option>
+                <option value="announcement">महत्त्वाची घोषणा</option>
+              </select>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <input placeholder="विद्यार्थ्याचे नाव (पर्यायी)" value={waStudent} onChange={(e) => setWaStudent(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <select value={waClass} onChange={(e) => setWaClass(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                  {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
+                  {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <input type="date" value={waDate} onChange={(e) => setWaDate(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="पालकांचा मोबाईल (१० अंकी)" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+              <textarea rows={3} placeholder="अतिरिक्त तपशील / विशेष सूचना" value={waCustomNote} onChange={(e) => setWaCustomNote(e.target.value)} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            </div>
+
+            <div className="flex flex-col justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div>
+                <p className="text-xs font-semibold text-slate-500 mb-2">तयार झालेला मराठी संदेश:</p>
+                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                  {buildWhatsAppMessage()}
+                </pre>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(buildWhatsAppMessage());
+                    setMsg('संदेश कॉपी केला गेला!');
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Copy className="w-4 h-4" /> संदेश कॉपी करा
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const text = buildWhatsAppMessage();
+                    const clean = waPhone.replace(/\D/g, '');
+                    const url = clean.length === 10 ? `https://wa.me/91${clean}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4" /> WhatsApp वर पाठवा
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GALLERY */}
+      {section === 'gallery' && isAdmin && (
+        <div className="space-y-5">
+          <h2 className="text-xl font-bold">फोटो व व्हिडिओ गॅलरी व्यवस्थापन</h2>
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              await apiFetch('/api/gallery', { method: 'POST', body: JSON.stringify(gForm) });
+              setMsg('गॅलरीमध्ये नवीन माध्यम जोडले.');
+              setGForm({ ...gForm, title: '', media_url: '', description: '' });
+              loadData();
+            }}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+          >
+            <div className="grid sm:grid-cols-3 gap-3">
+              <input required placeholder="शीर्षक" value={gForm.title} onChange={(e) => setGForm({ ...gForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={gForm.category} onChange={(e) => setGForm({ ...gForm, category: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                {GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <select value={gForm.media_type} onChange={(e) => setGForm({ ...gForm, media_type: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                <option value="photo">फोटो</option>
+                <option value="video">व्हिडिओ लिंक</option>
+              </select>
+              <input required placeholder="फोटो/व्हिडिओ URL किंवा अपलोड" value={gForm.media_url} onChange={(e) => setGForm({ ...gForm, media_url: e.target.value })} className="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={gForm.event_date} onChange={(e) => setGForm({ ...gForm, event_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setGForm((p) => ({ ...p, media_url: url })))} className="text-xs" />
+              <button type="submit" className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer">गॅलरीमध्ये जोडा</button>
+            </div>
+          </form>
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            {gallery.map((g) => (
+              <div key={g.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                {g.media_type === 'photo' && (
+                  <img src={g.media_url} alt={g.title} referrerPolicy="no-referrer" className="w-full h-36 object-cover" />
+                )}
+                <div className="p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs text-slate-500">{g.category}</p>
+                    <p className="text-sm font-bold line-clamp-1">{g.title}</p>
+                  </div>
+                  <button type="button" onClick={async () => { await apiFetch(`/api/gallery/${g.id}`, { method: 'DELETE' }); loadData(); }} className="p-1.5 text-red-600 cursor-pointer">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ADMISSIONS ADMIN */}
+      {section === 'admissions' && isAdmin && (
+        <div className="space-y-5">
+          <h2 className="text-xl font-bold">ऑनलाइन प्रवेश अर्ज व्यवस्थापन</h2>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+            <table className="w-full text-xs sm:text-sm text-left">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                  <th className="p-3">अर्ज क्र.</th>
+                  <th className="p-3">विद्यार्थ्याचे नाव</th>
+                  <th className="p-3">इयत्ता</th>
+                  <th className="p-3">पालक / मोबाईल</th>
+                  <th className="p-3">स्थिती</th>
+                  <th className="p-3 text-right">कारवाई</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {admissions.map((a) => (
+                  <tr key={a.id}>
+                    <td className="p-3 font-mono-num font-bold">{a.application_no}</td>
+                    <td className="p-3 font-semibold">{a.student_name}</td>
+                    <td className="p-3">{a.applying_class}</td>
+                    <td className="p-3 text-xs">{a.parent_name} ({a.parent_mobile})</td>
+                    <td className="p-3 font-semibold text-blue-700">{a.status}</td>
+                    <td className="p-3 text-right space-x-2">
+                      {a.status !== 'enrolled' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await apiFetch(`/api/admissions/${a.id}`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ status: 'approved', remarks: 'कागदपत्रे तपासून मंजूर' }),
+                              });
+                              loadData();
+                            }}
+                            className="px-2.5 py-1 rounded bg-blue-50 text-blue-800 text-xs font-semibold cursor-pointer"
+                          >
+                            मंजूर
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await apiFetch(`/api/admissions/${a.id}`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ status: 'enrolled', remarks: 'प्रवेश निश्चित व विद्यार्थी यादीत समाविष्ट' }),
+                              });
+                              setMsg('प्रवेश निश्चित केला व विद्यार्थी डेटाबेसमध्ये नोंदवला!');
+                              loadData();
+                            }}
+                            className="px-2.5 py-1 rounded bg-green-700 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <CheckCircle className="w-3.5 h-3.5" /> प्रवेश निश्चित करा
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* WEBSITE SETTINGS CONTROL */}
+      {section === 'settings' && isSuperAdmin && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <Settings className="w-5 h-5 text-blue-700" /> संपूर्ण वेबसाईट नियंत्रण व फोटो व्यवस्थापन (CMS)
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              येथून शाळेचे नाव, UDISE क्रमांक, स्थापना व शैक्षणिक वर्ष, लोगो, इमारत फोटो, मुख्याध्यापकांची माहिती व फोटो तसेच मुख्यपृष्ठावरील सर्व मजकूर बदलता येतो.
+            </p>
+          </div>
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              setError('');
+              setMsg('');
+              try {
+                const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                  method: 'PUT',
+                  body: JSON.stringify(settings),
+                });
+                setSettings(updated);
+                onSettingsSaved?.();
+                setMsg('वेबसाईटची सर्व माहिती व फोटो यशस्वीरित्या अद्ययावत केले गेले.');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'माहिती जतन करताना त्रुटी आली.');
+              }
+            }}
+            className="space-y-5"
+          >
+            {/* 1. School Identity, Year, UDISE, Logo & Banner Photo */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+                १. शाळेची ओळख, वर्ष, UDISE क्रमांक, लोगो व इमारतीचा फोटो
+              </h3>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">संस्थेचे / मंडळाचे नाव</label>
+                  <input value={settings.mandal_name || ''} onChange={(e) => setSettings({ ...settings, mandal_name: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शाळेचे नाव (मराठी)</label>
+                  <input value={settings.school_name || ''} onChange={(e) => setSettings({ ...settings, school_name: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शाळेचे नाव (English)</label>
+                  <input value={settings.school_name_en || ''} onChange={(e) => setSettings({ ...settings, school_name_en: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">UDISE क्रमांक</label>
+                  <input value={settings.udise_code || ''} onChange={(e) => setSettings({ ...settings, udise_code: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">स्थापना वर्ष</label>
+                  <input value={settings.established_year || ''} onChange={(e) => setSettings({ ...settings, established_year: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">चालू शैक्षणिक वर्ष</label>
+                  <input value={settings.academic_year || ''} onChange={(e) => setSettings({ ...settings, academic_year: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold mb-1">ब्रीदवाक्य (Tagline)</label>
+                  <input value={settings.tagline || ''} onChange={(e) => setSettings({ ...settings, tagline: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4 pt-2">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                    {settings.school_logo ? (
+                      <img src={settings.school_logo} alt="शाळा लोगो" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
+                    ) : (
+                      <span className="text-[11px] text-slate-400 text-center px-1">डीफॉल्ट लोगो</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <label className="block text-xs font-semibold">शाळेचा लोगो अपलोड करा</label>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, school_logo: url })));
+                      }}
+                      className="w-full text-xs"
+                    />
+                    {settings.school_logo && (
+                      <button type="button" onClick={() => setSettings((p) => ({ ...p, school_logo: '' }))} className="text-[11px] text-red-600 hover:underline cursor-pointer">
+                        डीफॉल्ट लोगो वापरा
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                  <div className="w-24 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                    {settings.hero_image ? (
+                      <img src={settings.hero_image} alt="शाळा इमारत" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-[11px] text-slate-400">फोटो नाही</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <label className="block text-xs font-semibold">शाळेच्या इमारतीचा / बॅनर फोटो बदला</label>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, hero_image: url })));
+                      }}
+                      className="w-full text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Principal Info & Photo */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+                २. मुख्याध्यापकांची माहिती व फोटो
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-4 items-center">
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">मुख्याध्यापकांचे नाव</label>
+                    <input value={settings.principal_name || ''} onChange={(e) => setSettings({ ...settings, principal_name: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">मुख्याध्यापकांची शैक्षणिक पात्रता</label>
+                    <input value={settings.principal_qualification || ''} onChange={(e) => setSettings({ ...settings, principal_qualification: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-xl border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
+                    {settings.principal_image ? (
+                      <img src={settings.principal_image} alt="मुख्याध्यापक" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xs text-slate-400">फोटो</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <label className="block text-xs font-semibold">मुख्याध्यापकांचा फोटो अपलोड करा</label>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, principal_image: url })));
+                      }}
+                      className="w-full text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">मुख्याध्यापकांचा संदेश</label>
+                <textarea rows={3} value={settings.principal_message || ''} onChange={(e) => setSettings({ ...settings, principal_message: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+            </div>
+
+            {/* 3. School Welcome, History, Vision, Mission, Features, Activities, Achievements */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+                ३. शाळेची माहिती, इतिहास, वैशिष्ट्ये, उपक्रम व यश
+              </h3>
+              <div>
+                <label className="block text-xs font-semibold mb-1">स्वागत शीर्षक</label>
+                <input value={settings.welcome_title || ''} onChange={(e) => setSettings({ ...settings, welcome_title: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">स्वागत संदेश (मुख्यपृष्ठ बॅनर)</label>
+                <textarea rows={2} value={settings.welcome_message || ''} onChange={(e) => setSettings({ ...settings, welcome_message: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">शाळेचा इतिहास</label>
+                <textarea rows={3} value={settings.history_text || ''} onChange={(e) => setSettings({ ...settings, history_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शाळेचे ध्येय (Vision)</label>
+                  <textarea rows={2} value={settings.vision_text || ''} onChange={(e) => setSettings({ ...settings, vision_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शाळेची उद्दिष्टे (Mission)</label>
+                  <textarea rows={2} value={settings.mission_text || ''} onChange={(e) => setSettings({ ...settings, mission_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शाळेची वैशिष्ट्ये (प्रत्येक ओळीवर एक)</label>
+                  <textarea rows={4} value={settings.features_text || ''} onChange={(e) => setSettings({ ...settings, features_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">शैक्षणिक उपक्रम (प्रत्येक ओळीवर एक)</label>
+                  <textarea rows={4} value={settings.activities_text || ''} onChange={(e) => setSettings({ ...settings, activities_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">विद्यार्थ्यांचे यश (प्रत्येक ओळीवर: शीर्षक | सविस्तर माहिती)</label>
+                <textarea rows={3} value={settings.achievements_text || ''} onChange={(e) => setSettings({ ...settings, achievements_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              </div>
+            </div>
+
+            {/* 4. Contact & Map */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+                ४. संपर्क माहिती व नकाशा
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">संपूर्ण पत्ता (Location)</label>
+                  <input value={settings.location || ''} onChange={(e) => setSettings({ ...settings, location: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">संपर्क फोन</label>
+                  <input value={settings.phone || ''} onChange={(e) => setSettings({ ...settings, phone: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">ईमेल</label>
+                  <input value={settings.email || ''} onChange={(e) => setSettings({ ...settings, email: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">कार्यालयीन वेळ</label>
+                  <input value={settings.office_hours || ''} onChange={(e) => setSettings({ ...settings, office_hours: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold mb-1">Google नकाशा ठिकाण (Map Search Query)</label>
+                  <input value={settings.map_query || ''} onChange={(e) => setSettings({ ...settings, map_query: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button type="submit" className="px-6 py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-semibold cursor-pointer">
+                वेबसाईटचे सर्व बदल जतन करा
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* BACKUP & RESTORE + AUDIT HISTORY */}
+      {section === 'backup' && isSuperAdmin && (
+        <div className="space-y-5">
+          <h2 className="text-xl font-bold flex items-center gap-2">
+            <Database className="w-5 h-5 text-blue-700" /> डेटा बॅकअप, पुनर्संचयित व बदलांचा इतिहास
+          </h2>
+
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+            <h3 className="text-sm font-bold flex items-center gap-2 text-blue-900 dark:text-blue-300">
+              <Cloud className="w-4 h-4 text-orange-600" /> Supabase क्लाउड डेटाबेस व स्टोरेज कनेक्टिव्हिटी स्थिती
+            </h3>
+            <div className="text-xs space-y-1 text-slate-600 dark:text-slate-300">
+              <p>
+                <strong>सध्याचा डेटाबेस मोड:</strong>{' '}
+                {dbStatus?.isPostgres ? (
+                  <span className="text-green-700 font-bold">PostgreSQL (Supabase क्लाउड कनेक्टेड ✅ — सर्व डिव्हाइसवर डेटा सिंक होत आहे)</span>
+                ) : (
+                  <span className="text-amber-700 font-bold">SQLite (लोकल फाईल मोड — Supabase DATABASE_URL जोडलेले नाही)</span>
+                )}
+              </p>
+              <p className="text-slate-500">
+                इतर सर्व डिव्हाइसवर केलेले बदल दिसण्यासाठी आणि क्लाउड स्टोरेज वापरण्यासाठी Supabase प्रोजेक्टची DATABASE_URL व SUPABASE_SERVICE_ROLE_KEY एन्व्हायर्नमेंटमध्ये कॉन्फिगर करा.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+              <h3 className="text-sm font-bold">संपूर्ण डेटाबेस बॅकअप घ्या</h3>
+              <p className="text-xs text-slate-500">विद्यार्थी, शिक्षक, हजेरी, PAT निकाल, सूचना व सर्व नोंदी JSON स्वरूपात सुरक्षित डाउनलोड करा.</p>
+              <button type="button" onClick={handleExportBackup} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                <Download className="w-4 h-4" /> बॅकअप डाउनलोड करा
+              </button>
+            </div>
+            {role === 'super_admin' && (
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+                <h3 className="text-sm font-bold">जुना डेटा पुनर्संचयित करा (Restore)</h3>
+                <p className="text-xs text-slate-500">यापूर्वी डाउनलोड केलेली .json बॅकअप फाईल निवडून डेटा पुनर्संचयित करा.</p>
+                <label className="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <Upload className="w-4 h-4" /> बॅकअप फाईल अपलोड करा
+                  <input type="file" accept=".json" className="hidden" onChange={(e) => e.target.files?.[0] && handleRestoreBackup(e.target.files[0])} />
+                </label>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm">सिस्टम बदलांचा संपूर्ण इतिहास</div>
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th className="p-3">दिनांक / वेळ</th>
+                  <th className="p-3">वापरकर्ता</th>
+                  <th className="p-3">भूमिका</th>
+                  <th className="p-3">कृती</th>
+                  <th className="p-3">तपशील</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {auditLogs.map((l) => (
+                  <tr key={l.id}>
+                    <td className="p-3 tabular-nums">{l.created_at}</td>
+                    <td className="p-3 font-semibold">{l.username}</td>
+                    <td className="p-3">{l.role}</td>
+                    <td className="p-3 font-semibold text-blue-700">{l.action}</td>
+                    <td className="p-3">{l.details || l.entity}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

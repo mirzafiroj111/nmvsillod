@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { PlayCircle, X } from 'lucide-react';
+import { GALLERY_CATEGORIES, type GalleryItem } from '../../../types';
+
+interface GalleryViewProps {
+  gallery: GalleryItem[];
+}
+
+export function GalleryView({ gallery }: GalleryViewProps) {
+  const [selectedCat, setSelectedCat] = useState('सर्व');
+  const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
+
+  const filtered = gallery.filter((g) => {
+    if (selectedCat !== 'सर्व' && g.category !== selectedCat) return false;
+    return true;
+  });
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+      <div className="bg-gradient-to-r from-pink-900 to-slate-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+        <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">फोटो व व्हिडिओ गॅलरी</p>
+        <h1 className="text-4xl sm:text-5xl font-bold font-khand">शाळेतील उपक्रम व आठवणी</h1>
+        <p className="text-pink-100 max-w-2xl text-sm sm:text-base">
+          क्रीडा स्पर्धा, विज्ञान प्रदर्शन, सांस्कृतिक कार्यक्रम व गणवेशधारी विद्यार्थ्यांचे छायाचित्रे.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedCat('सर्व')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+              selectedCat === 'सर्व' ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+            }`}
+          >
+            सर्व ({gallery.length})
+          </button>
+          {GALLERY_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCat(cat)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                selectedCat === cat ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => setLightbox(g)}
+            className="group text-left rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer shadow-xs"
+          >
+            <div className="aspect-[4/3] bg-slate-200 dark:bg-slate-800 relative overflow-hidden">
+              {g.media_type === 'video' ? (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-blue-950 text-white">
+                  <PlayCircle className="w-12 h-12 text-orange-400 mb-2" />
+                  <span className="text-xs">व्हिडिओ पहा</span>
+                </div>
+              ) : (
+                <img
+                  src={g.media_url}
+                  alt={g.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              )}
+            </div>
+            <div className="p-5">
+              <p className="text-xs text-orange-600 font-semibold">{g.category} · {g.event_date}</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1 line-clamp-1">{g.title}</h3>
+              {g.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{g.description}</p>}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {lightbox && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
+          <div className="max-w-3xl w-full bg-white dark:bg-slate-900 rounded-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{lightbox.title}</h3>
+                <p className="text-xs text-slate-500">{lightbox.category} · {lightbox.event_date}</p>
+              </div>
+              <button type="button" onClick={() => setLightbox(null)} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center max-h-[70vh]">
+              {lightbox.media_type === 'video' ? (
+                <a href={lightbox.media_url} target="_blank" rel="noopener noreferrer" className="p-12 text-white flex flex-col items-center gap-3">
+                  <PlayCircle className="w-16 h-16 text-orange-400" />
+                  <span className="text-sm underline">व्हिडिओ नवीन टॅबमध्ये पहा</span>
+                </a>
+              ) : (
+                <img src={lightbox.media_url} alt={lightbox.title} referrerPolicy="no-referrer" className="max-h-[70vh] w-auto object-contain" />
+              )}
+            </div>
+            {lightbox.description && <p className="p-5 text-xs text-slate-600 dark:text-slate-300">{lightbox.description}</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

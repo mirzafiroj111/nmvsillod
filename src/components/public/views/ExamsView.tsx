@@ -1,0 +1,39 @@
+import { Calendar, CheckCircle2 } from 'lucide-react';
+import type { Exam } from '../../../types';
+
+interface ExamsViewProps {
+  exams: Exam[];
+}
+
+export function ExamsView({ exams }: ExamsViewProps) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <div className="bg-gradient-to-r from-red-900 to-slate-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+        <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">परीक्षा विभाग</p>
+        <h1 className="text-4xl sm:text-5xl font-bold font-khand">PAT मूल्यमापन व सत्र परीक्षा वेळापत्रक</h1>
+        <p className="text-red-100 max-w-2xl text-sm sm:text-base">
+          शासनमान्य PAT प्रथम व द्वितीय सत्र चाचण्या, सराव परीक्षा आणि निकाल विश्लेषणाची माहिती.
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {exams.map((ex) => (
+          <div key={ex.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-600 text-xs font-bold">{ex.exam_type}</span>
+              <span className="text-xs text-slate-500 font-semibold">{ex.academic_year}</span>
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{ex.title}</h3>
+            <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <p>इयत्ता: {ex.class_name}</p>
+              <p>विषय: {ex.subject}</p>
+              <p>गुण: लेखी ({ex.max_marks}) + तोंडी/अंतर्गत ({ex.oral_max_marks + ex.internal_max_marks}) = एकूण {ex.max_marks + ex.oral_max_marks + ex.internal_max_marks}</p>
+              <p className="font-semibold text-orange-600 pt-1">परीक्षा दिनांक: {ex.exam_date || 'निश्चित केली आहे'}</p>
+              {ex.schedule_note && <p className="text-slate-500">वेळ: {ex.schedule_note}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
