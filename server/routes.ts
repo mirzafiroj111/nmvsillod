@@ -1095,8 +1095,8 @@ export function registerRoutes(app: express.Application) {
       }
 
       const newId = await dbInsert(
-        `INSERT INTO students (gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO students (gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, religion, caste, category)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         String(s.gr_no).trim(),
         String(s.roll_no || '').trim(),
         String(s.full_name).trim(),
@@ -1110,7 +1110,10 @@ export function registerRoutes(app: express.Application) {
         String(s.parent_name || '').trim(),
         String(s.parent_mobile || '').trim(),
         String(s.address || '').trim(),
-        String(s.academic_info || '').trim()
+        String(s.academic_info || '').trim(),
+        String(s.religion || '').trim(),
+        String(s.caste || '').trim(),
+        String(s.category || '').trim()
       );
 
       await logAudit(req.user, 'CREATE', 'student', String(newId), `${s.full_name} (${s.gr_no})`);
@@ -1150,7 +1153,7 @@ export function registerRoutes(app: express.Application) {
       }
 
       await dbRun(
-        `UPDATE students SET gr_no = ?, roll_no = ?, full_name = ?, photo_url = ?, dob = ?, gender = ?, blood_group = ?, class_name = ?, division = ?, admission_date = ?, parent_name = ?, parent_mobile = ?, address = ?, academic_info = ?, updated_at = ?
+        `UPDATE students SET gr_no = ?, roll_no = ?, full_name = ?, photo_url = ?, dob = ?, gender = ?, blood_group = ?, class_name = ?, division = ?, admission_date = ?, parent_name = ?, parent_mobile = ?, address = ?, academic_info = ?, religion = ?, caste = ?, category = ?, updated_at = ?
          WHERE id = ?`,
         String(s.gr_no).trim(),
         String(s.roll_no || '').trim(),
@@ -1166,6 +1169,9 @@ export function registerRoutes(app: express.Application) {
         String(s.parent_mobile || '').trim(),
         String(s.address || '').trim(),
         String(s.academic_info || '').trim(),
+        String(s.religion || '').trim(),
+        String(s.caste || '').trim(),
+        String(s.category || '').trim(),
         nowTimestampStr(),
         id
       );
@@ -1228,7 +1234,7 @@ export function registerRoutes(app: express.Application) {
           if (existing) {
             if (allowOverwrite) {
               await tx.run(
-                `UPDATE students SET roll_no = ?, full_name = ?, dob = ?, gender = ?, blood_group = ?, class_name = ?, division = ?, admission_date = ?, parent_name = ?, parent_mobile = ?, address = ?, academic_info = ?, updated_at = ?
+                `UPDATE students SET roll_no = ?, full_name = ?, dob = ?, gender = ?, blood_group = ?, class_name = ?, division = ?, admission_date = ?, parent_name = ?, parent_mobile = ?, address = ?, academic_info = ?, religion = ?, caste = ?, category = ?, updated_at = ?
                  WHERE id = ?`,
                 String(r.roll_no || ''),
                 fullName,
@@ -1242,6 +1248,9 @@ export function registerRoutes(app: express.Application) {
                 String(r.parent_mobile || ''),
                 String(r.address || ''),
                 String(r.academic_info || ''),
+                String(r.religion || ''),
+                String(r.caste || ''),
+                String(r.category || ''),
                 nowStr,
                 existing.id
               );
@@ -1251,8 +1260,8 @@ export function registerRoutes(app: express.Application) {
             }
           } else {
             await tx.run(
-              `INSERT INTO students (gr_no, roll_no, full_name, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO students (gr_no, roll_no, full_name, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, religion, caste, category)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
               grNo,
               String(r.roll_no || ''),
               fullName,
@@ -1265,7 +1274,10 @@ export function registerRoutes(app: express.Application) {
               String(r.parent_name || ''),
               String(r.parent_mobile || ''),
               String(r.address || ''),
-              String(r.academic_info || '')
+              String(r.academic_info || ''),
+              String(r.religion || ''),
+              String(r.caste || ''),
+              String(r.category || '')
             );
             inserted++;
           }
@@ -3083,8 +3095,8 @@ export function registerRoutes(app: express.Application) {
             await tx.run('DELETE FROM students');
             for (const r of t.students) {
               await tx.run(
-                `INSERT INTO students (id, gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO students (id, gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, religion, caste, category, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 r.id,
                 r.gr_no,
                 r.roll_no || '',
@@ -3100,6 +3112,9 @@ export function registerRoutes(app: express.Application) {
                 r.parent_mobile || '',
                 r.address || '',
                 r.academic_info || '',
+                r.religion || '',
+                r.caste || '',
+                r.category || '',
                 r.created_at || nowTimestampStr(),
                 r.updated_at || nowTimestampStr()
               );

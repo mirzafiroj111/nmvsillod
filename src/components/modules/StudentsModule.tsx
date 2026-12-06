@@ -48,6 +48,9 @@ const EMPTY_STUDENT = {
   parent_mobile: '',
   address: '',
   academic_info: '',
+  religion: '',
+  caste: '',
+  category: '',
 };
 
 export function StudentsModule({ role, assignedClasses = [] }: StudentsModuleProps) {
@@ -88,6 +91,9 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
   const [bonafideReason, setBonafideReason] = useState('पुढील शैक्षणिक प्रवेश / शिष्यवृत्ती व शासकीय कामासाठी');
   const [bonafideConduct, setBonafideConduct] = useState('उत्तम');
   const [bonafideCertNo, setBonafideCertNo] = useState('');
+  const [bonafideReligion, setBonafideReligion] = useState('');
+  const [bonafideCaste, setBonafideCaste] = useState('');
+  const [bonafideCategory, setBonafideCategory] = useState('');
 
   const loadStudents = useCallback(async () => {
     const params = new URLSearchParams({
@@ -200,6 +206,9 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
         'रक्तगट': s.blood_group,
         'पालकांचे नाव': s.parent_name,
         'मोबाईल': s.parent_mobile,
+        'धर्म': s.religion || '',
+        'जात': s.caste || '',
+        'संवर्ग': s.category || '',
         'पत्ता': s.address,
         'शैक्षणिक माहिती': s.academic_info,
       })),
@@ -214,6 +223,9 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
       const data = await apiFetch<{ student: Student; settings: Record<string, string> }>(`/api/reports/bonafide/${s.id}`);
       setBonafideData(data);
       setBonafideCertNo(`BONA/${new Date().getFullYear()}/${data.student.gr_no}`);
+      setBonafideReligion(data.student.religion || '');
+      setBonafideCaste(data.student.caste || '');
+      setBonafideCategory(data.student.category || '');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'बोनाफाईड प्रमाणपत्र तयार करताना त्रुटी आली.');
     }
@@ -271,6 +283,33 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
               <input
                 value={bonafideReason}
                 onChange={(e) => setBonafideReason(e.target.value)}
+                className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">धर्म (Religion)</label>
+              <input
+                value={bonafideReligion}
+                onChange={(e) => setBonafideReligion(e.target.value)}
+                placeholder="उदा. हिंदू / मुस्लिम / बौद्ध"
+                className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">जात (Caste)</label>
+              <input
+                value={bonafideCaste}
+                onChange={(e) => setBonafideCaste(e.target.value)}
+                placeholder="उदा. मराठा / कुणबी / ..."
+                className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">संवर्ग (Category)</label>
+              <input
+                value={bonafideCategory}
+                onChange={(e) => setBonafideCategory(e.target.value)}
+                placeholder="उदा. OPEN / OBC / SC / ST / VJNT"
                 className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
             </div>
@@ -341,8 +380,16 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                     <td className="p-2.5 tabular-nums font-semibold">{bs.dob || '-'}</td>
                   </tr>
                   <tr className="border-b border-slate-200">
-                    <td className="p-2.5 font-semibold bg-slate-50">प्रवेश दिनांक</td>
-                    <td className="p-2.5 tabular-nums">{bs.admission_date || '-'}</td>
+                    <td className="p-2.5 font-semibold bg-slate-50">धर्म (Religion)</td>
+                    <td className="p-2.5">{bonafideReligion || '-'}</td>
+                  </tr>
+                  <tr className="border-b border-slate-200">
+                    <td className="p-2.5 font-semibold bg-slate-50">जात (Caste)</td>
+                    <td className="p-2.5">{bonafideCaste || '-'}</td>
+                  </tr>
+                  <tr className="border-b border-slate-200">
+                    <td className="p-2.5 font-semibold bg-slate-50">संवर्ग (Category)</td>
+                    <td className="p-2.5">{bonafideCategory || '-'}</td>
                   </tr>
                   <tr className="border-b border-slate-200">
                     <td className="p-2.5 font-semibold bg-slate-50">रहिवासी पत्ता</td>
@@ -399,6 +446,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                   <tr><td className="p-2.5 font-semibold bg-slate-50">इयत्ता व तुकडी</td><td className="p-2.5">{printStudent.class_name} · तुकडी {printStudent.division} · हजेरी क्र. {printStudent.roll_no || '-'}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख / लिंग / रक्तगट</td><td className="p-2.5 tabular-nums">{printStudent.dob || '-'} · {printStudent.gender} · {printStudent.blood_group || '-'}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">प्रवेश दिनांक</td><td className="p-2.5 tabular-nums">{printStudent.admission_date || '-'}</td></tr>
+                  <tr><td className="p-2.5 font-semibold bg-slate-50">धर्म / जात / संवर्ग</td><td className="p-2.5">{printStudent.religion || '-'} / {printStudent.caste || '-'} / {printStudent.category || '-'}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">पालकांचे नाव</td><td className="p-2.5">{printStudent.parent_name}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">पालकांचा मोबाईल क्रमांक</td><td className="p-2.5 font-mono-num">{printStudent.parent_mobile}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">पत्ता</td><td className="p-2.5">{printStudent.address}</td></tr>
@@ -672,6 +720,9 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                                 parent_mobile: s.parent_mobile,
                                 address: s.address,
                                 academic_info: s.academic_info,
+                                religion: s.religion || '',
+                                caste: s.caste || '',
+                                category: s.category || '',
                               });
                               setShowForm(true);
                             }}
@@ -774,6 +825,20 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                 <div>
                   <label className="block text-xs font-semibold mb-1">पालकांचा मोबाईल क्रमांक</label>
                   <input value={form.parent_mobile} onChange={(e) => setForm({ ...form, parent_mobile: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">धर्म (Religion)</label>
+                  <input value={form.religion} onChange={(e) => setForm({ ...form, religion: e.target.value })} placeholder="उदा. हिंदू" className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">जात (Caste)</label>
+                  <input value={form.caste} onChange={(e) => setForm({ ...form, caste: e.target.value })} placeholder="उदा. मराठा" className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">संवर्ग (Category)</label>
+                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="उदा. OPEN / OBC / SC" className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 </div>
               </div>
               <div>

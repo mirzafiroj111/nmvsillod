@@ -26,6 +26,9 @@ export interface Student {
   parent_mobile: string;
   address: string;
   academic_info: string;
+  religion?: string;
+  caste?: string;
+  category?: string;
   created_at?: string;
 }
 

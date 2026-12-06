@@ -320,6 +320,9 @@ export async function initDatabase(): Promise<void> {
       parent_mobile TEXT NOT NULL DEFAULT '',
       address TEXT DEFAULT '',
       academic_info TEXT DEFAULT '',
+      religion TEXT DEFAULT '',
+      caste TEXT DEFAULT '',
+      category TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT ${tsDefault},
       updated_at TEXT NOT NULL DEFAULT ${tsDefault}
     );
@@ -531,11 +534,24 @@ export async function initDatabase(): Promise<void> {
   if (isPostgres && pgPool) {
     await pgPool.query(schemaSql);
     await pgPool.query('ALTER TABLE teachers ADD COLUMN IF NOT EXISTS principal_id INTEGER;');
+    await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS religion TEXT DEFAULT '';");
+    await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS caste TEXT DEFAULT '';");
+    await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS category TEXT DEFAULT '';");
   } else if (sqliteDb) {
     sqliteDb.exec(schemaSql);
     const teacherCols = sqliteDb.prepare('PRAGMA table_info(teachers)').all() as Array<{ name: string }>;
     if (!teacherCols.some((c) => c.name === 'principal_id')) {
       sqliteDb.exec('ALTER TABLE teachers ADD COLUMN principal_id INTEGER');
+    }
+    const studentCols = sqliteDb.prepare('PRAGMA table_info(students)').all() as Array<{ name: string }>;
+    if (!studentCols.some((c) => c.name === 'religion')) {
+      sqliteDb.exec("ALTER TABLE students ADD COLUMN religion TEXT DEFAULT ''");
+    }
+    if (!studentCols.some((c) => c.name === 'caste')) {
+      sqliteDb.exec("ALTER TABLE students ADD COLUMN caste TEXT DEFAULT ''");
+    }
+    if (!studentCols.some((c) => c.name === 'category')) {
+      sqliteDb.exec("ALTER TABLE students ADD COLUMN category TEXT DEFAULT ''");
     }
   }
 

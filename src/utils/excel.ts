@@ -30,6 +30,9 @@ export interface ParsedStudentRow {
   parent_mobile: string;
   address: string;
   academic_info: string;
+  religion: string;
+  caste: string;
+  category: string;
   _valid: boolean;
   _error?: string;
 }
@@ -59,6 +62,9 @@ export function mapExcelToStudents(rawRows: Record<string, unknown>[]): ParsedSt
     const parent_mobile = pickField(row, ['parent_mobile', 'mobile', 'phone', 'मोबाईल']);
     const address = pickField(row, ['address', 'पत्ता']);
     const academic_info = pickField(row, ['academic_info', 'शैक्षणिक माहिती', 'शेरा']);
+    const religion = pickField(row, ['religion', 'धर्म']);
+    const caste = pickField(row, ['caste', 'जात']);
+    const category = pickField(row, ['category', 'संवर्ग', 'प्रवर्ग']);
 
     const valid = Boolean(gr_no && full_name && class_name);
     const error = !valid ? 'GR क्रमांक, नाव किंवा इयत्ता गहाळ आहे' : undefined;
@@ -77,6 +83,9 @@ export function mapExcelToStudents(rawRows: Record<string, unknown>[]): ParsedSt
       parent_mobile,
       address,
       academic_info,
+      religion,
+      caste,
+      category,
       _valid: valid,
       _error: error,
     };
@@ -96,6 +105,9 @@ export function downloadStudentTemplate() {
         class_name: 'इयत्ता ५ वी',
         division: 'अ',
         admission_date: '2026-06-15',
+        religion: 'हिंदू',
+        caste: 'मराठा',
+        category: 'OPEN',
         parent_name: 'रमेश पाटील',
         parent_mobile: '9823000001',
         address: 'शिवाजी नगर, सिल्लोड',
