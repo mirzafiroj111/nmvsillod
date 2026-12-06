@@ -55,6 +55,7 @@ export type PublicPageId =
   | 'gallery'
   | 'admissions'
   | 'websites'
+  | 'orders'
   | 'contact';
 
 interface PublicHeaderProps {
@@ -98,6 +99,7 @@ export function PublicHeader({
     { id: 'gallery', label: 'फोटो गॅलरी' },
     { id: 'admissions', label: 'प्रवेश प्रक्रिया' },
     { id: 'websites', label: 'उपयुक्त वेबसाईट' },
+    { id: 'orders', label: 'शासन निर्णय (GR)' },
     { id: 'contact', label: 'संपर्क' },
   ];
 

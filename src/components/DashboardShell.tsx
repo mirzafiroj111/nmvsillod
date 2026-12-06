@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Globe,
+  ScrollText,
   GraduationCap,
   HelpCircle,
   Home,
@@ -141,6 +142,7 @@ export function DashboardShell({
         ...(isSuperAdmin
           ? [
               { id: 'websites', label: 'उपयुक्त वेबसाईट लिंक', icon: ExternalLink },
+              { id: 'orders', label: 'शासन निर्णय (GR)', icon: ScrollText },
               { id: 'settings', label: 'वेबसाईट नियंत्रण (CMS)', icon: Settings },
               { id: 'backup', label: 'बॅकअप व इतिहास', icon: Database },
             ]
@@ -336,6 +338,7 @@ export function DashboardShell({
                 activeTab === 'gallery' ||
                 activeTab === 'admissions' ||
                 activeTab === 'websites' ||
+                activeTab === 'orders' ||
                 activeTab === 'settings' ||
                 activeTab === 'backup') && (
                 <CommunicationAdminModule

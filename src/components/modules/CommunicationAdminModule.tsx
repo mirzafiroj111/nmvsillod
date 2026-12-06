@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Plus,
   Printer,
+  ScrollText,
   Settings,
   Share2,
   Trash2,
@@ -26,6 +27,7 @@ import {
 } from '../../types';
 import { apiFetch } from '../../utils/api';
 import { getGoogleDriveDirectUrl } from '../../utils/drive';
+import { parseGovOrders, type GovernmentOrder } from '../public/views/GovtOrdersView';
 import { parseUsefulWebsites, toSafeHttpUrl, type UsefulWebsite } from '../public/views/WebsitesView';
 import { PrintReportShell } from '../PrintReportShell';
 
@@ -62,7 +64,7 @@ export function CommunicationAdminModule({
   assignedClasses = [],
   onSettingsSaved,
 }: {
-  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'websites' | 'settings' | 'backup';
+  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'websites' | 'orders' | 'settings' | 'backup';
   role: UserRole;
   assignedClasses?: string[];
   onSettingsSaved?: () => void;
@@ -149,6 +151,16 @@ export function CommunicationAdminModule({
   });
   const [savingWebsites, setSavingWebsites] = useState(false);
 
+  // Government Orders quick form
+  const [grForm, setGrForm] = useState({
+    title: '',
+    department: 'शालेय शिक्षण व क्रीडा विभाग',
+    order_date: new Date().toISOString().slice(0, 10),
+    url: '',
+    description: '',
+  });
+  const [savingOrders, setSavingOrders] = useState(false);
+
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
 
@@ -164,7 +176,7 @@ export function CommunicationAdminModule({
       setGallery(await apiFetch<GalleryItem[]>('/api/gallery'));
     } else if (section === 'admissions' && isAdmin) {
       setAdmissions(await apiFetch<Admission[]>('/api/admissions'));
-    } else if ((section === 'settings' || section === 'websites') && isSuperAdmin) {
+    } else if ((section === 'settings' || section === 'websites' || section === 'orders') && isSuperAdmin) {
       const home = await apiFetch<{ settings: Record<string, string> }>('/api/public/home');
       setSettings(home.settings);
     } else if (section === 'backup' && isSuperAdmin) {
@@ -190,24 +202,35 @@ export function CommunicationAdminModule({
 
   function buildWhatsAppMessage(): string {
     const schoolHeader = '*नॅशनल मराठी विद्यालय, सिल्लोड*\n';
+    const schoolUrl = window.location.origin;
+    let baseMsg = '';
     switch (waTemplate) {
       case 'absent':
-        return `${schoolHeader}प्रिय पालक,\nआपला पाल्य *${waStudent || '[विद्यार्थ्याचे नाव]'}* (${waClass}) आज दिनांक ${waDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
+        baseMsg = `${schoolHeader}प्रिय पालक,\nआपला पाल्य *${waStudent || '[विद्यार्थ्याचे नाव]'}* (${waClass}) आज दिनांक ${waDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
+        break;
       case 'exam':
-        return `${schoolHeader}📢 *परीक्षा सूचना*\n${waClass} मधील सर्व विद्यार्थ्यांना कळविण्यात येते की, आगामी परीक्षा दिनांक ${waDate} पासून सुरू होत आहे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📢 *परीक्षा सूचना*\n${waClass} मधील सर्व विद्यार्थ्यांना कळविण्यात येते की, आगामी परीक्षा दिनांक ${waDate} पासून सुरू होत आहे. ${waCustomNote}`;
+        break;
       case 'result':
-        return `${schoolHeader}📊 *निकाल सूचना*\n${waClass} चा परीक्षा निकाल दिनांक ${waDate} रोजी जाहीर करण्यात आला आहे. पालक पोर्टलवर जाऊन गुणपत्रक पहावे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📊 *निकाल सूचना*\n${waClass} चा परीक्षा निकाल दिनांक ${waDate} रोजी जाहीर करण्यात आला आहे. पालक पोर्टलवर जाऊन गुणपत्रक पहावे. ${waCustomNote}`;
+        break;
       case 'meeting':
-        return `${schoolHeader}🤝 *पालक-शिक्षक सभा*\nदिनांक ${waDate} रोजी सकाळी ११:०० वाजता ${waClass} ची पालक सभा आयोजित केली आहे. सर्व पालकांनी उपस्थित राहावे.`;
+        baseMsg = `${schoolHeader}🤝 *पालक-शिक्षक सभा*\nदिनांक ${waDate} रोजी सकाळी ११:०० वाजता ${waClass} ची पालक सभा आयोजित केली आहे. सर्व पालकांनी उपस्थित राहावे.`;
+        break;
       case 'holiday':
-        return `${schoolHeader}📅 *सुट्टीची सूचना*\nदिनांक ${waDate} रोजी शाळेस सुट्टी राहील. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📅 *सुट्टीची सूचना*\nदिनांक ${waDate} रोजी शाळेस सुट्टी राहील. ${waCustomNote}`;
+        break;
       case 'homework':
-        return `${schoolHeader}📚 *गृहपाठ सूचना*\n${waClass} साठी आजचा गृहपाठ: ${waCustomNote || '[गृहपाठ तपशील]'}. दिनांक: ${waDate}.`;
+        baseMsg = `${schoolHeader}📚 *गृहपाठ सूचना*\n${waClass} साठी आजचा गृहपाठ: ${waCustomNote || '[गृहपाठ तपशील]'}. दिनांक: ${waDate}.`;
+        break;
       case 'event':
-        return `${schoolHeader}🎉 *शाळेतील कार्यक्रम*\nदिनांक ${waDate} रोजी शाळेत विशेष कार्यक्रम आयोजित केला आहे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}🎉 *शाळेतील कार्यक्रम*\nदिनांक ${waDate} रोजी शाळेत विशेष कार्यक्रम आयोजित केला आहे. ${waCustomNote}`;
+        break;
       default:
-        return `${schoolHeader}📌 *महत्त्वाची घोषणा*\n${waCustomNote}`;
+        baseMsg = `${schoolHeader}📌 *महत्त्वाची घोषणा*\n${waCustomNote}`;
+        break;
     }
+    return `${baseMsg}\n\n🌐 शाळेची अधिकृत वेबसाईट व माहितीसाठी भेट द्या:\n${schoolUrl}`;
   }
 
   async function handleExportBackup() {
@@ -336,7 +359,8 @@ export function CommunicationAdminModule({
                   <button
                     type="button"
                     onClick={() => {
-                      const txt = `*नॅशनल मराठी विद्यालय, सिल्लोड*\n📢 *${n.title}*\n${n.content}`;
+                      const schoolUrl = window.location.origin;
+                      const txt = `*नॅशनल मराठी विद्यालय, सिल्लोड*\n📢 *${n.title}*\n${n.content}\n\n🌐 शाळेची अधिकृत वेबसाईट व माहितीसाठी भेट द्या:\n${schoolUrl}`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
                     }}
                     className="p-1.5 text-green-700 hover:bg-green-50 rounded cursor-pointer"
@@ -754,6 +778,198 @@ export function CommunicationAdminModule({
                         </a>
                       )}
                     </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* GOVERNMENT ORDERS (GR) MANAGEMENT */}
+      {section === 'orders' && isSuperAdmin && (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <ScrollText className="w-5 h-5 text-blue-700" /> महत्त्वाचे शासन निर्णय व आदेश (GR) व्यवस्थापन
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              सार्वजनिक वेबसाईटवरील &quot;शासन निर्णय (GR)&quot; टॅबमध्ये दिसणारे शैक्षणिक विभाग व शासनाचे आदेश, परिपत्रके आणि लिंक्स येथून जोडा किंवा काढून टाका.
+            </p>
+          </div>
+
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              setError('');
+              setMsg('');
+              const safeUrl = toSafeHttpUrl(grForm.url);
+              if (!safeUrl) {
+                setError('कृपया वैध शासन निर्णय लिंक (URL) प्रविष्ट करा.');
+                return;
+              }
+              setSavingOrders(true);
+              try {
+                const current = parseGovOrders(settings.government_orders);
+                const next: GovernmentOrder[] = [
+                  ...current,
+                  {
+                    id: `gr_${Date.now()}`,
+                    title: grForm.title.trim(),
+                    department: grForm.department.trim() || 'शालेय शिक्षण व क्रीडा विभाग',
+                    order_date: grForm.order_date,
+                    url: safeUrl,
+                    description: grForm.description.trim(),
+                  },
+                ];
+                const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                  method: 'PUT',
+                  body: JSON.stringify({ government_orders: JSON.stringify(next) }),
+                });
+                setSettings(updated);
+                onSettingsSaved?.();
+                setGrForm({ title: '', department: grForm.department, order_date: new Date().toISOString().slice(0, 10), url: '', description: '' });
+                setMsg('नवीन शासन निर्णय यशस्वीरित्या जोडला.');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'शासन निर्णय जोडताना त्रुटी आली.');
+              } finally {
+                setSavingOrders(false);
+              }
+            }}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+          >
+            <div className="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">शासन निर्णयाचा विषय / शीर्षक *</label>
+                <input
+                  required
+                  placeholder="उदा. शाळांमधील डिजिटल हजेरी व गणवेश धोरण"
+                  value={grForm.title}
+                  onChange={(e) => setGrForm({ ...grForm, title: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">विभाग / कार्यालय *</label>
+                <input
+                  required
+                  list="gr-departments"
+                  placeholder="शालेय शिक्षण व क्रीडा विभाग"
+                  value={grForm.department}
+                  onChange={(e) => setGrForm({ ...grForm, department: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <datalist id="gr-departments">
+                  <option value="शालेय शिक्षण व क्रीडा विभाग" />
+                  <option value="महाराष्ट्र राज्य परीक्षा परिषद" />
+                  <option value="प्राथमिक शिक्षण संचालक, महाराष्ट्र राज्य" />
+                  <option value="माध्यमिक व उच्च माध्यमिक शिक्षण मंडळ" />
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">दिनांक *</label>
+                <input
+                  type="date"
+                  required
+                  value={grForm.order_date}
+                  onChange={(e) => setGrForm({ ...grForm, order_date: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">शासन निर्णय GR लिंक (URL) *</label>
+                <input
+                  required
+                  placeholder="https://gr.maharashtra.gov.in/..."
+                  value={grForm.url}
+                  onChange={(e) => setGrForm({ ...grForm, url: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">थोडक्यात तपशील (ऐच्छिक)</label>
+                <input
+                  placeholder="शासन निर्णयाचा मुख्य आशय..."
+                  value={grForm.description}
+                  onChange={(e) => setGrForm({ ...grForm, description: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingOrders}
+                className="px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-4 h-4" /> शासन निर्णय (GR) जोडा
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-3">
+            {parseGovOrders(settings.government_orders).length === 0 ? (
+              <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+                सध्या कोणताही शासन निर्णय जोडलेला नाही. वरील फॉर्ममधून नवीन GR जोडा.
+              </div>
+            ) : (
+              parseGovOrders(settings.government_orders).map((order, idx) => {
+                const safeUrl = toSafeHttpUrl(order.url);
+                return (
+                  <div
+                    key={order.id || idx}
+                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 text-[10px] font-bold">
+                          {order.department || 'शालेय शिक्षण विभाग'}
+                        </span>
+                        {order.order_date && <span className="text-xs text-slate-500 font-mono-num">{order.order_date}</span>}
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">{order.title}</h4>
+                      {order.description && <p className="text-xs text-slate-600 dark:text-slate-300">{order.description}</p>}
+                      {safeUrl && (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 break-all"
+                        >
+                          {safeUrl} <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={savingOrders}
+                      onClick={async () => {
+                        setError('');
+                        setMsg('');
+                        setSavingOrders(true);
+                        try {
+                          const current = parseGovOrders(settings.government_orders);
+                          const next = current.filter((_, i) => i !== idx);
+                          const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                            method: 'PUT',
+                            body: JSON.stringify({ government_orders: JSON.stringify(next) }),
+                          });
+                          setSettings(updated);
+                          onSettingsSaved?.();
+                          setMsg('शासन निर्णय काढून टाकला.');
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'GR काढताना त्रुटी आली.');
+                        } finally {
+                          setSavingOrders(false);
+                        }
+                      }}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded cursor-pointer disabled:opacity-50"
+                      title="शासन निर्णय काढून टाका"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 );
               })

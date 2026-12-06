@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Download, ExternalLink, FileText, Search } from 'lucide-react';
+import { BookOpen, Download, ExternalLink, MessageSquare, Search } from 'lucide-react';
 import { MATERIAL_TYPES, SCHOOL_CLASSES, SCHOOL_SUBJECTS, type LibraryBook, type StudyMaterial } from '../../../types';
 import { apiFetch } from '../../../utils/api';
 
@@ -14,6 +14,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
   const [matSub, setMatSub] = useState('सर्व');
   const [matType, setMatType] = useState('all');
   const [libSearch, setLibSearch] = useState('');
+  const [shareMsg, setShareMsg] = useState('');
 
   const filteredMaterials = materials.filter((m) => {
     if (matClass !== 'सर्व' && m.class_name !== matClass) return false;
@@ -28,15 +29,34 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
     return b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.subject.toLowerCase().includes(q);
   });
 
+  function shareOnWhatsApp(title: string, detail: string, linkUrl?: string) {
+    const schoolUrl = window.location.origin;
+    let txt = `*नॅशनल मराठी विद्यालय, सिल्लोड*\n📚 *${title}*\n${detail}`;
+    if (linkUrl) {
+      txt += `\n\n📥 साहित्य किंवा पुस्तक लिंक:\n${linkUrl}`;
+    }
+    txt += `\n\n🌐 शाळेची अधिकृत वेबसाईट व माहितीसाठी भेट द्या:\n${schoolUrl}`;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    setShareMsg('व्हॉट्सअँपवर लिंकसह संदेश तयार केला!');
+    setTimeout(() => setShareMsg(''), 3500);
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
       <div className="bg-gradient-to-r from-teal-900 to-blue-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">अभ्यास साहित्य व ई-ग्रंथालय</p>
         <h1 className="text-4xl sm:text-5xl font-bold font-khand">डिजिटल अभ्यास साहित्य आणि वाचनालय</h1>
         <p className="text-teal-100 max-w-2xl text-sm sm:text-base">
-          विद्यार्थ्यांच्या सराव परीक्षा, नोट्स, प्रश्नपत्रिका आणि डिजिटल पुस्तके डाउनलोड करा.
+          विद्यार्थ्यांच्या सराव परीक्षा, नोट्स, प्रश्नपत्रिका आणि डिजिटल पुस्तके डाउनलोड करा आणि व्हॉट्सअँपवर शाळा व पुस्तक लिंकसह शेअर करा.
         </p>
       </div>
+
+      {shareMsg && (
+        <div className="p-3 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 text-xs text-green-700 font-semibold">
+          {shareMsg}
+        </div>
+      )}
 
       <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <button
@@ -117,19 +137,25 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
                   <p className="text-xs text-slate-500">विषय: {m.subject} {m.chapter ? `· ${m.chapter}` : ''}</p>
                   {m.description && <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{m.description}</p>}
                 </div>
-                {m.url_or_file && (
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">अपलोड: {m.uploaded_by || 'प्रशासन'}</span>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => shareOnWhatsApp(m.title, `${m.class_name} · विषय: ${m.subject}${m.chapter ? ` · घटक: ${m.chapter}` : ''}`, m.url_or_file)}
+                    className="px-3 py-1.5 rounded-xl bg-green-700 hover:bg-green-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" /> व्हॉट्सअँप शेअर
+                  </button>
+                  {m.url_or_file && (
                     <a
                       href={m.url_or_file}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold inline-flex items-center gap-1.5"
                     >
-                      <Download className="w-3.5 h-3.5" /> डाऊनलोड / पहा
+                      <Download className="w-3.5 h-3.5" /> डाऊनलोड
                     </a>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -158,20 +184,31 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
                   <p className="text-xs text-slate-500">लेखक: {b.author || 'अज्ञात'}</p>
                   <p className="text-xs text-slate-500">वर्ग: {b.class_name} · विषय: {b.subject}</p>
                 </div>
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 tabular-nums">डाउनलोड: {b.downloads || 0}</span>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await apiFetch(`/api/public/library/${b.id}/download`, { method: 'POST' });
-                      if (b.file_url) {
-                        window.open(b.file_url, '_blank');
-                      }
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" /> वाच / डाऊनलोड
-                  </button>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-slate-500">
+                    <span className="tabular-nums">डाउनलोड: {b.downloads || 0}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => shareOnWhatsApp(b.title, `लेखक: ${b.author || 'अज्ञात'} · वर्ग: ${b.class_name} · विषय: ${b.subject}`, b.file_url)}
+                      className="flex-1 px-3 py-1.5 rounded-xl bg-green-700 hover:bg-green-800 text-white font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" /> शेअर
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await apiFetch(`/api/public/library/${b.id}/download`, { method: 'POST' });
+                        if (b.file_url) {
+                          window.open(b.file_url, '_blank');
+                        }
+                      }}
+                      className="flex-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" /> वाचा
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
