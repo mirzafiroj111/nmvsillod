@@ -247,7 +247,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
               <h3 className="text-sm font-bold">A4 बोनाफाईड प्रमाणपत्र (Bonafide Certificate)</h3>
               <p className="text-xs text-slate-500">तपशील तपासून थेट A4 आकारावर प्रिंट करा किंवा PDF जतन करा.</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -336,8 +336,8 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
                 </p>
               </div>
 
-              <div className="grid grid-cols-12 gap-6 items-start pt-2">
-                <div className="col-span-9 space-y-4 text-sm sm:text-base leading-loose text-justify">
+              <div className="grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-4 sm:gap-6 items-start pt-2">
+                <div className="sm:col-span-9 print:col-span-9 space-y-4 text-sm sm:text-base leading-loose text-justify">
                   <p>
                     प्रमाणित करण्यात येते की, कुमार/कुमारी{' '}
                     <span className="font-bold underline decoration-slate-400 underline-offset-4">{bs.full_name}</span>{' '}
@@ -352,7 +352,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
                   </p>
                 </div>
 
-                <div className="col-span-3 flex flex-col items-center">
+                <div className="sm:col-span-3 print:col-span-3 flex flex-col items-center">
                   <div className="w-28 h-36 border-2 border-slate-400 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
                     {bs.photo_url ? (
                       <img src={bs.photo_url} alt={bs.full_name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -440,8 +440,8 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
           </button>
         </div>
         <PrintReportShell title="विद्यार्थी वैयक्तिक प्रोफाइल" subtitle={`GR क्र.: ${printStudent.gr_no}`}>
-          <div className="grid grid-cols-12 gap-6 items-start">
-            <div className="col-span-9">
+          <div className="grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div className="sm:col-span-9 print:col-span-9 overflow-x-auto">
               <table className="w-full text-sm border border-slate-300">
                 <tbody>
                   <tr><td className="p-2.5 font-semibold bg-slate-50 w-44">विद्यार्थ्याचे पूर्ण नाव</td><td className="p-2.5 font-bold">{printStudent.full_name}</td></tr>
@@ -457,7 +457,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
                 </tbody>
               </table>
             </div>
-            <div className="col-span-3 flex flex-col items-center">
+            <div className="sm:col-span-3 print:col-span-3 flex flex-col items-center">
               <div className="w-32 h-40 border border-slate-300 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
                 {printStudent.photo_url ? (
                   <img src={printStudent.photo_url} alt={printStudent.full_name} className="w-full h-full object-cover" />
@@ -601,8 +601,8 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
       )}
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap gap-3 items-center">
-        <div className="relative flex-1 min-w-[220px]">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-wrap gap-3 items-center">
+        <div className="relative w-full sm:min-w-[220px] sm:flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -621,7 +621,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
             setClassFilter(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+          className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
         >
           {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
           {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
@@ -635,7 +635,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
             setDivFilter(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+          className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
         >
           <option value="सर्व">सर्व तुकडी</option>
           {SCHOOL_DIVISIONS.map((d) => (
@@ -767,8 +767,8 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
 
       {/* Add / Edit Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 my-8">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold">{editingId ? 'विद्यार्थी माहिती संपादन' : 'नवीन विद्यार्थी नोंदणी'}</h3>
               <button type="button" onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
@@ -895,8 +895,8 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
 
       {/* Excel Import Preview Modal */}
       {importRows && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 max-h-[88vh] flex flex-col">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-lg font-bold">Excel आयात पूर्वदृश्य व पडताळणी</h3>
@@ -943,7 +943,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
                 </tbody>
               </table>
             </div>
-            <div className="mt-4 flex justify-end gap-2">
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => setImportRows(null)} className="px-4 py-2 rounded-lg border text-xs cursor-pointer">रद्द करा</button>
               <button
                 type="button"

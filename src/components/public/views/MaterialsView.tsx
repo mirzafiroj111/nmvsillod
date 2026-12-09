@@ -43,10 +43,10 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-      <div className="bg-gradient-to-r from-teal-900 to-blue-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
+      <div className="bg-gradient-to-r from-teal-900 to-blue-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">अभ्यास साहित्य व ई-ग्रंथालय</p>
-        <h1 className="text-4xl sm:text-5xl font-bold font-khand">डिजिटल अभ्यास साहित्य आणि वाचनालय</h1>
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">डिजिटल अभ्यास साहित्य आणि वाचनालय</h1>
         <p className="text-teal-100 max-w-2xl text-sm sm:text-base">
           विद्यार्थ्यांच्या सराव परीक्षा, नोट्स, प्रश्नपत्रिका आणि डिजिटल पुस्तके डाउनलोड करा आणि व्हॉट्सअँपवर शाळा व पुस्तक लिंकसह शेअर करा.
         </p>
@@ -58,11 +58,11 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
         </div>
       )}
 
-      <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <button
           type="button"
           onClick={() => setActiveTab('materials')}
-          className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-colors cursor-pointer ${
+          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
             activeTab === 'materials' ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
           }`}
         >
@@ -71,7 +71,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
         <button
           type="button"
           onClick={() => setActiveTab('library')}
-          className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-colors cursor-pointer ${
+          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
             activeTab === 'library' ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
           }`}
         >
@@ -81,7 +81,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
 
       {activeTab === 'materials' ? (
         <div className="space-y-6">
-          <div className="grid sm:grid-cols-3 gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl">
+          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 rounded-2xl">
             <div>
               <label className="block text-xs font-semibold mb-1">इयत्ता</label>
               <select
@@ -123,17 +123,17 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredMaterials.map((m) => (
-              <div key={m.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-xs flex flex-col justify-between">
+              <div key={m.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">
                       {MATERIAL_TYPES[m.material_type] || m.material_type}
                     </span>
                     <span className="text-xs text-slate-500 font-semibold">{m.class_name}</span>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{m.title}</h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white break-words">{m.title}</h3>
                   <p className="text-xs text-slate-500">विषय: {m.subject} {m.chapter ? `· ${m.chapter}` : ''}</p>
                   {m.description && <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{m.description}</p>}
                 </div>
@@ -175,9 +175,9 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {filteredBooks.map((b) => (
-              <div key={b.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-xs flex flex-col justify-between">
+              <div key={b.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">
                   <span className="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">{b.category}</span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white line-clamp-2">{b.title}</h3>
@@ -188,7 +188,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
                   <div className="flex items-center justify-between text-slate-500">
                     <span className="tabular-nums">डाउनलोड: {b.downloads || 0}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => shareOnWhatsApp(b.title, `लेखक: ${b.author || 'अज्ञात'} · वर्ग: ${b.class_name} · विषय: ${b.subject}`, b.file_url)}

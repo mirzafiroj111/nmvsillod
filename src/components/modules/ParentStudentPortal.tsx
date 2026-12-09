@@ -169,52 +169,52 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
       {/* Overview / Profile / Attendance */}
       {(activeTab === 'portal-overview' || activeTab === 'portal-attendance') && stu && (
         <>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-blue-900 text-white font-bold text-2xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-blue-900 text-white font-bold text-2xl flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
                 {stu.photo_url ? (
                   <img src={stu.photo_url} alt={stu.full_name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-8 h-8" />
                 )}
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{stu.full_name}</h2>
-                <p className="text-xs text-slate-500 font-mono-num">
+              <div className="min-w-0">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white break-words">{stu.full_name}</h2>
+                <p className="text-xs text-slate-500 font-mono-num break-words">
                   GR क्र.: {stu.gr_no} · {stu.class_name} (तुकडी {stu.division}) · रोल क्र.: {stu.roll_no || '-'}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">पालक: {stu.parent_name} ({stu.parent_mobile})</p>
+                <p className="text-xs text-slate-500 mt-0.5 break-words">पालक: {stu.parent_name} ({stu.parent_mobile})</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setPrintMarksheet(true)}
-              className="px-4 py-2 rounded-xl bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" /> गुणपत्रक डाउनलोड / प्रिंट
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <p className="text-xs text-slate-500">उपस्थिती टक्केवारी</p>
-              <p className="text-2xl font-bold text-blue-800 dark:text-blue-400 tabular-nums mt-1">{attPct}%</p>
+              <p className="text-xl sm:text-2xl font-bold text-blue-800 dark:text-blue-400 tabular-nums mt-1">{attPct}%</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <p className="text-xs text-slate-500">उपस्थित दिवस</p>
-              <p className="text-2xl font-bold text-green-700 tabular-nums mt-1">{att.present_days}</p>
+              <p className="text-xl sm:text-2xl font-bold text-green-700 tabular-nums mt-1">{att.present_days}</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <p className="text-xs text-slate-500">गैरहजर दिवस</p>
-              <p className="text-2xl font-bold text-red-600 tabular-nums mt-1">{att.absent_days}</p>
+              <p className="text-xl sm:text-2xl font-bold text-red-600 tabular-nums mt-1">{att.absent_days}</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <p className="text-xs text-slate-500">नोंदवलेले निकाल</p>
-              <p className="text-2xl font-bold text-orange-600 tabular-nums mt-1">{report?.marks.length || 0}</p>
+              <p className="text-xl sm:text-2xl font-bold text-orange-600 tabular-nums mt-1">{report?.marks.length || 0}</p>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5">
             <h3 className="text-sm font-bold mb-3 flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-700" /> दैनंदिन हजेरी नोंद</h3>
             {attendance.length === 0 ? (
               <p className="text-xs text-slate-500">अद्याप हजेरी नोंद उपलब्ध नाही.</p>
@@ -237,7 +237,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
       {/* Weekly Timetable View */}
       {activeTab === 'portal-timetable' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5">
             <h2 className="text-lg font-bold flex items-center gap-2">
               <CalendarDays className="w-5 h-5 text-blue-700" /> माझे साप्ताहिक वर्ग वेळापत्रक
             </h2>
@@ -290,8 +290,8 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
 
       {/* Results & PAT */}
       {(activeTab === 'portal-overview' || activeTab === 'portal-results') && report && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold flex items-center gap-2"><Award className="w-4 h-4 text-orange-600" /> परीक्षा व PAT निकाल</h3>
             <button type="button" onClick={() => setPrintMarksheet(true)} className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">A4 प्रिंट पहा</button>
           </div>
@@ -332,8 +332,8 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
 
       {/* Homework, Timetable Preview & Class Notices */}
       {(activeTab === 'portal-homework' || activeTab === 'portal-overview') && (
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <h3 className="text-base font-bold flex items-center gap-2"><ClipboardList className="w-4 h-4 text-blue-700" /> माझ्या वर्गाचा गृहपाठ</h3>
             {scopedHomework.length === 0 ? (
               <p className="text-xs text-slate-500">सध्या नवीन गृहपाठ नाही.</p>
@@ -348,7 +348,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <h3 className="text-base font-bold flex items-center gap-2"><FileText className="w-4 h-4 text-orange-600" /> माझ्या वर्गाच्या सूचना व वेळापत्रक</h3>
             {scopedNotices.length === 0 ? (
               <p className="text-xs text-slate-500">सध्या नवीन सूचना नाहीत.</p>
@@ -394,7 +394,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
       {/* Study Material, Library & Online MCQ */}
       {activeTab === 'portal-learning' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
             <h3 className="text-base font-bold flex items-center gap-2"><Clock className="w-4 h-4 text-orange-600" /> माझ्या वर्गाच्या ऑनलाइन MCQ सराव परीक्षा</h3>
             {!activeQuiz ? (
               scopedQuizzes.length === 0 ? (
@@ -463,35 +463,35 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
             )}
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+          <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-2 min-w-0">
               <h3 className="text-base font-bold flex items-center gap-2"><BookOpen className="w-4 h-4 text-blue-700" /> अभ्यास साहित्य</h3>
               {scopedMaterials.length === 0 ? (
                 <p className="text-xs text-slate-500">तुमच्या वर्गासाठी अद्याप अभ्यास साहित्य उपलब्ध नाही.</p>
               ) : (
                 scopedMaterials.map((m) => (
-                  <div key={m.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs flex justify-between items-center">
-                    <div>
-                      <p className="font-bold">{m.title}</p>
+                  <div key={m.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs flex flex-wrap justify-between items-center gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold break-words">{m.title}</p>
                       <p className="text-slate-500">{m.class_name} · {m.subject}</p>
                     </div>
-                    {m.url_or_file && <a href={m.url_or_file} target="_blank" rel="noopener noreferrer" className="text-blue-700 font-semibold hover:underline">पहा</a>}
+                    {m.url_or_file && <a href={m.url_or_file} target="_blank" rel="noopener noreferrer" className="text-blue-700 font-semibold hover:underline shrink-0">पहा</a>}
                   </div>
                 ))
               )}
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-2 min-w-0">
               <h3 className="text-base font-bold flex items-center gap-2"><BookOpen className="w-4 h-4 text-orange-600" /> डिजिटल ग्रंथालय</h3>
               {scopedBooks.length === 0 ? (
                 <p className="text-xs text-slate-500">सध्या ग्रंथालय पुस्तके उपलब्ध नाहीत.</p>
               ) : (
                 scopedBooks.map((b) => (
-                  <div key={b.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs flex justify-between items-center">
-                    <div>
-                      <p className="font-bold">{b.title}</p>
+                  <div key={b.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs flex flex-wrap justify-between items-center gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold break-words">{b.title}</p>
                       <p className="text-slate-500">{b.author} · {b.class_name}</p>
                     </div>
-                    {b.file_url && <a href={b.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 font-semibold hover:underline">वाचा</a>}
+                    {b.file_url && <a href={b.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-700 font-semibold hover:underline shrink-0">वाचा</a>}
                   </div>
                 ))
               )}

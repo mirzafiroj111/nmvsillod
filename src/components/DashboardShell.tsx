@@ -187,7 +187,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex overflow-x-hidden">
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 bg-blue-950 text-white border-r border-blue-900 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
@@ -255,12 +255,12 @@ export function DashboardShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 no-print">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700"
+              className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
               aria-label="मेनू उघडा"
             >
               <Menu className="w-5 h-5" />
@@ -297,15 +297,17 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setShowPassModal(true)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer hidden sm:inline-flex whitespace-nowrap"
+                className="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                title="पासवर्ड बदला"
               >
-                पासवर्ड बदला
+                <KeyRound className="w-3.5 h-3.5 sm:hidden" />
+                <span className="hidden sm:inline">पासवर्ड बदला</span>
               </button>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 max-w-7xl w-full min-w-0 mx-auto">
           {ephemeralDbWarning && isSuperAdmin && (
             <div className="mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3 no-print">
               <div className="space-y-1">

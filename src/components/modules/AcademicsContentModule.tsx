@@ -485,8 +485,8 @@ export function AcademicsContentModule({
           </div>
 
           {isAdmin && (
-            <form onSubmit={handleSaveTeacher} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
+            <form onSubmit={handleSaveTeacher} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold">
                   {editingTeacherId ? 'शिक्षक माहिती व फोटो संपादन' : 'नवीन शिक्षक नोंदणी'}
                 </h3>
@@ -505,22 +505,22 @@ export function AcademicsContentModule({
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3">
-                <input required placeholder="शिक्षक कोड (उदा. T-105)" value={tForm.emp_code} onChange={(e) => setTForm({ ...tForm, emp_code: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input required placeholder="शिक्षकाचे पूर्ण नाव" value={tForm.full_name} onChange={(e) => setTForm({ ...tForm, full_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="पदनाम (सहशिक्षक / मुख्याध्यापक)" value={tForm.designation} onChange={(e) => setTForm({ ...tForm, designation: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="शैक्षणिक पात्रता" value={tForm.qualification} onChange={(e) => setTForm({ ...tForm, qualification: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="मोबाईल क्रमांक" value={tForm.mobile} onChange={(e) => setTForm({ ...tForm, mobile: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="ईमेल" value={tForm.email} onChange={(e) => setTForm({ ...tForm, email: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input required placeholder="शिक्षक कोड (उदा. T-105)" value={tForm.emp_code} onChange={(e) => setTForm({ ...tForm, emp_code: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input required placeholder="शिक्षकाचे पूर्ण नाव" value={tForm.full_name} onChange={(e) => setTForm({ ...tForm, full_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="पदनाम (सहशिक्षक / मुख्याध्यापक)" value={tForm.designation} onChange={(e) => setTForm({ ...tForm, designation: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="शैक्षणिक पात्रता" value={tForm.qualification} onChange={(e) => setTForm({ ...tForm, qualification: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="मोबाईल क्रमांक" value={tForm.mobile} onChange={(e) => setTForm({ ...tForm, mobile: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="ईमेल" value={tForm.email} onChange={(e) => setTForm({ ...tForm, email: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3 items-center">
-                <input type="date" title="रुजू दिनांक" value={tForm.joining_date} onChange={(e) => setTForm({ ...tForm, joining_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="थोडक्यात परिचय / विशेष जबाबदारी" value={tForm.bio} onChange={(e) => setTForm({ ...tForm, bio: e.target.value })} className={`${role === 'super_admin' ? '' : 'sm:col-span-2 '}px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950`} />
+                <input type="date" title="रुजू दिनांक" value={tForm.joining_date} onChange={(e) => setTForm({ ...tForm, joining_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="थोडक्यात परिचय / विशेष जबाबदारी" value={tForm.bio} onChange={(e) => setTForm({ ...tForm, bio: e.target.value })} className={`w-full min-w-0 ${role === 'super_admin' ? '' : 'sm:col-span-2 '}px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950`} />
                 {role === 'super_admin' && (
                   <select
                     value={tForm.principal_id}
                     onChange={(e) => setTForm({ ...tForm, principal_id: e.target.value })}
-                    className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                   >
                     <option value="">अखत्यारीतील मुख्याध्यापक (सर्व/सामान्य)</option>
                     {principals.map((p) => (
@@ -533,7 +533,7 @@ export function AcademicsContentModule({
               </div>
 
               {/* Photo upload & preview */}
-              <div className="flex flex-wrap items-center gap-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <div className="w-14 h-14 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0">
                   {tForm.photo_url ? (
                     <img src={tForm.photo_url} alt="शिक्षक फोटो" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -541,7 +541,7 @@ export function AcademicsContentModule({
                     <span className="text-lg font-bold text-slate-400">{tForm.full_name ? tForm.full_name.charAt(0) : 'श'}</span>
                   )}
                 </div>
-                <div className="flex-1 min-w-[200px] space-y-1.5">
+                <div className="w-full sm:flex-1 sm:min-w-[200px] min-w-0 space-y-1.5">
                   <label className="block text-xs font-semibold">शिक्षकाचा फोटो अपलोड करा (JPG/PNG/WEBP)</label>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
@@ -555,7 +555,7 @@ export function AcademicsContentModule({
                           );
                         }
                       }}
-                      className="text-xs"
+                      className="w-full sm:w-auto text-xs"
                     />
                     {tForm.photo_url && (
                       <button
@@ -747,27 +747,27 @@ export function AcademicsContentModule({
       {section === 'users' && isAdmin && (
         <div className="space-y-5">
           <h2 className="text-xl font-bold">वापरकर्ता लॉगिन व अधिकार व्यवस्थापन (RBAC)</h2>
-          <form onSubmit={handleAddUser} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <form onSubmit={handleAddUser} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <h3 className="text-sm font-bold flex items-center gap-2"><KeyRound className="w-4 h-4 text-orange-600" /> नवीन लॉगिन खाते जोडा (Add User)</h3>
             <div className="grid sm:grid-cols-3 gap-3">
-              <select value={uForm.role} onChange={(e) => setUForm({ ...uForm, role: e.target.value as UserRole, ref_id: '' })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={uForm.role} onChange={(e) => setUForm({ ...uForm, role: e.target.value as UserRole, ref_id: '' })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 <option value="principal">मुख्याध्यापक (Principal)</option>
                 <option value="teacher">शिक्षक (Teacher)</option>
                 <option value="parent">पालक (Parent)</option>
                 <option value="student">विद्यार्थी (Student)</option>
                 {role === 'super_admin' && <option value="super_admin">मुख्य प्रशासक (Super Admin)</option>}
               </select>
-              <input required placeholder="युजरनेम (लॉगिन ID)" value={uForm.username} onChange={(e) => setUForm({ ...uForm, username: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input required type="password" minLength={6} placeholder="पासवर्ड (किमान ६ अक्षरे)" value={uForm.password} onChange={(e) => setUForm({ ...uForm, password: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input required placeholder="पूर्ण नाव" value={uForm.full_name} onChange={(e) => setUForm({ ...uForm, full_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input required placeholder="युजरनेम (लॉगिन ID)" value={uForm.username} onChange={(e) => setUForm({ ...uForm, username: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input required type="password" minLength={6} placeholder="पासवर्ड (किमान ६ अक्षरे)" value={uForm.password} onChange={(e) => setUForm({ ...uForm, password: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input required placeholder="पूर्ण नाव" value={uForm.full_name} onChange={(e) => setUForm({ ...uForm, full_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               {uForm.role === 'teacher' && (
-                <select value={uForm.ref_id} onChange={(e) => setUForm({ ...uForm, ref_id: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                <select value={uForm.ref_id} onChange={(e) => setUForm({ ...uForm, ref_id: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                   <option value="">संबंधित शिक्षक जोडा (ऐच्छिक)</option>
                   {teachers.map((t) => <option key={t.id} value={t.id}>{t.full_name} ({t.emp_code})</option>)}
                 </select>
               )}
               {(uForm.role === 'parent' || uForm.role === 'student') && (
-                <select required value={uForm.ref_id} onChange={(e) => setUForm({ ...uForm, ref_id: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                <select required value={uForm.ref_id} onChange={(e) => setUForm({ ...uForm, ref_id: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                   <option value="">संबंधित विद्यार्थी निवडा *</option>
                   {students.map((s) => <option key={s.id} value={s.id}>{s.full_name} ({s.gr_no} · {s.class_name})</option>)}
                 </select>
@@ -777,8 +777,8 @@ export function AcademicsContentModule({
           </form>
 
           {editingUser && (
-            <form onSubmit={handleUpdateUser} className="bg-blue-50/70 dark:bg-slate-900 border border-blue-200 dark:border-blue-800 rounded-xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
+            <form onSubmit={handleUpdateUser} className="bg-blue-50/70 dark:bg-slate-900 border border-blue-200 dark:border-blue-800 rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold">वापरकर्ता संपादन: {editingUser.username} ({ROLE_LABELS[editingUser.role]?.mr})</h3>
                 <button type="button" onClick={() => setEditingUser(null)} className="text-xs text-slate-500 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
@@ -788,20 +788,20 @@ export function AcademicsContentModule({
                   placeholder="पूर्ण नाव"
                   value={uEditForm.full_name}
                   onChange={(e) => setUEditForm({ ...uEditForm, full_name: e.target.value })}
-                  className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
                 <input
                   type="password"
                   placeholder="नवीन पासवर्ड (रिकामे ठेवल्यास बदलणार नाही)"
                   value={uEditForm.password}
                   onChange={(e) => setUEditForm({ ...uEditForm, password: e.target.value })}
-                  className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
                 {editingUser.role === 'teacher' && (
                   <select
                     value={uEditForm.ref_id}
                     onChange={(e) => setUEditForm({ ...uEditForm, ref_id: e.target.value })}
-                    className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                   >
                     <option value="">शिक्षक जोडा (ऐच्छिक)</option>
                     {teachers.map((t) => <option key={t.id} value={t.id}>{t.full_name} ({t.emp_code})</option>)}
@@ -839,8 +839,8 @@ export function AcademicsContentModule({
                       </td>
                       <td className="p-3 text-xs font-medium">{ROLE_LABELS[u.role]?.mr || u.role}</td>
                       <td className="p-3 text-xs">{u.active ? 'सक्रिय' : 'बंद'}</td>
-                      <td className="p-3 text-right">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -914,20 +914,20 @@ export function AcademicsContentModule({
               तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
             </div>
           )}
-          <form onSubmit={handleAddHomework} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <form onSubmit={handleAddHomework} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="grid sm:grid-cols-4 gap-3">
-              <select value={hwForm.class_name} onChange={(e) => setHwForm({ ...hwForm, class_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={hwForm.class_name} onChange={(e) => setHwForm({ ...hwForm, class_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
                 {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={hwForm.division} onChange={(e) => setHwForm({ ...hwForm, division: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={hwForm.division} onChange={(e) => setHwForm({ ...hwForm, division: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 <option value="सर्व">सर्व तुकडी</option>
                 {SCHOOL_DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
-              <select value={hwForm.subject} onChange={(e) => setHwForm({ ...hwForm, subject: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={hwForm.subject} onChange={(e) => setHwForm({ ...hwForm, subject: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {SCHOOL_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <input type="date" value={hwForm.due_date} onChange={(e) => setHwForm({ ...hwForm, due_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={hwForm.due_date} onChange={(e) => setHwForm({ ...hwForm, due_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <input required placeholder="गृहपाठाचे शीर्षक" value={hwForm.title} onChange={(e) => setHwForm({ ...hwForm, title: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             <textarea rows={2} placeholder="सविस्तर सूचना / स्वाध्याय प्रश्न" value={hwForm.description} onChange={(e) => setHwForm({ ...hwForm, description: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
@@ -960,24 +960,24 @@ export function AcademicsContentModule({
               तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
             </div>
           )}
-          <form onSubmit={handleAddMaterial} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <form onSubmit={handleAddMaterial} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="grid sm:grid-cols-3 gap-3">
-              <input required placeholder="साहित्याचे शीर्षक" value={matForm.title} onChange={(e) => setMatForm({ ...matForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <select value={matForm.class_name} onChange={(e) => setMatForm({ ...matForm, class_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <input required placeholder="साहित्याचे शीर्षक" value={matForm.title} onChange={(e) => setMatForm({ ...matForm, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={matForm.class_name} onChange={(e) => setMatForm({ ...matForm, class_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
                 {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={matForm.subject} onChange={(e) => setMatForm({ ...matForm, subject: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={matForm.subject} onChange={(e) => setMatForm({ ...matForm, subject: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {SCHOOL_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <select value={matForm.material_type} onChange={(e) => setMatForm({ ...matForm, material_type: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={matForm.material_type} onChange={(e) => setMatForm({ ...matForm, material_type: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {Object.entries(MATERIAL_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
-              <input placeholder="धडा / घटक" value={matForm.chapter} onChange={(e) => setMatForm({ ...matForm, chapter: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input placeholder="URL लिंक किंवा PDF अपलोड करा" value={matForm.url_or_file} onChange={(e) => setMatForm({ ...matForm, url_or_file: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="धडा / घटक" value={matForm.chapter} onChange={(e) => setMatForm({ ...matForm, chapter: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="URL लिंक किंवा PDF अपलोड करा" value={matForm.url_or_file} onChange={(e) => setMatForm({ ...matForm, url_or_file: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && uploadHelper(e.target.files[0], (url) => setMatForm((p) => ({ ...p, url_or_file: url })))} className="text-xs" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && uploadHelper(e.target.files[0], (url) => setMatForm((p) => ({ ...p, url_or_file: url })))} className="w-full sm:w-auto text-xs" />
               <button type="submit" disabled={teacherHasNoClasses} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">साहित्य जोडा</button>
             </div>
           </form>
@@ -1008,21 +1008,21 @@ export function AcademicsContentModule({
               तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
             </div>
           )}
-          <form onSubmit={handleAddBook} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <form onSubmit={handleAddBook} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="grid sm:grid-cols-3 gap-3">
-              <input required placeholder="पुस्तकाचे नाव" value={bookForm.title} onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input placeholder="लेखकाचे नाव" value={bookForm.author} onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input placeholder="विषय" value={bookForm.subject} onChange={(e) => setBookForm({ ...bookForm, subject: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <select value={bookForm.class_name} onChange={(e) => setBookForm({ ...bookForm, class_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <input required placeholder="पुस्तकाचे नाव" value={bookForm.title} onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="लेखकाचे नाव" value={bookForm.author} onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="विषय" value={bookForm.subject} onChange={(e) => setBookForm({ ...bookForm, subject: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={bookForm.class_name} onChange={(e) => setBookForm({ ...bookForm, class_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
                 {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
                 {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <input placeholder="वर्गीकरण (उदा. पाठ्यपुस्तक / कथा)" value={bookForm.category} onChange={(e) => setBookForm({ ...bookForm, category: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input placeholder="PDF लिंक किंवा अपलोड" value={bookForm.file_url} onChange={(e) => setBookForm({ ...bookForm, file_url: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="वर्गीकरण (उदा. पाठ्यपुस्तक / कथा)" value={bookForm.category} onChange={(e) => setBookForm({ ...bookForm, category: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input placeholder="PDF लिंक किंवा अपलोड" value={bookForm.file_url} onChange={(e) => setBookForm({ ...bookForm, file_url: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <input type="file" accept=".pdf" onChange={(e) => e.target.files?.[0] && uploadHelper(e.target.files[0], (url) => setBookForm((p) => ({ ...p, file_url: url })))} className="text-xs" />
+              <input type="file" accept=".pdf" onChange={(e) => e.target.files?.[0] && uploadHelper(e.target.files[0], (url) => setBookForm((p) => ({ ...p, file_url: url })))} className="w-full sm:w-auto text-xs" />
               <button type="submit" disabled={teacherHasNoClasses} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
                 <BookOpen className="w-4 h-4" /> पुस्तक जोडा
               </button>
@@ -1056,26 +1056,26 @@ export function AcademicsContentModule({
               तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
             </div>
           )}
-          <form onSubmit={handleCreateQuiz} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid sm:grid-cols-4 gap-3 items-end">
-            <input required placeholder="चाचणीचे नाव" value={quizForm.title} onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <select value={quizForm.class_name} onChange={(e) => setQuizForm({ ...quizForm, class_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+          <form onSubmit={handleCreateQuiz} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 grid sm:grid-cols-4 gap-3 items-end">
+            <input required placeholder="चाचणीचे नाव" value={quizForm.title} onChange={(e) => setQuizForm({ ...quizForm, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <select value={quizForm.class_name} onChange={(e) => setQuizForm({ ...quizForm, class_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
               {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <input type="number" min={5} placeholder="वेळ (मिनिटे)" value={quizForm.duration_minutes} onChange={(e) => setQuizForm({ ...quizForm, duration_minutes: Number(e.target.value) })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <button type="submit" disabled={teacherHasNoClasses} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50">
+            <input type="number" min={5} placeholder="वेळ (मिनिटे)" value={quizForm.duration_minutes} onChange={(e) => setQuizForm({ ...quizForm, duration_minutes: Number(e.target.value) })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <button type="submit" disabled={teacherHasNoClasses} className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50">
               <Plus className="w-4 h-4" /> नवीन चाचणी
             </button>
           </form>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <select value={selectedQuizId || ''} onChange={(e) => setSelectedQuizId(Number(e.target.value))} className="px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={selectedQuizId || ''} onChange={(e) => setSelectedQuizId(Number(e.target.value))} className="w-full sm:w-auto max-w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {quizzes.map((q) => (
                   <option key={q.id} value={q.id}>{q.title} ({q.question_count || 0} प्रश्न · {q.attempt_count || 0} प्रतिसाद)</option>
                 ))}
               </select>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={downloadMcqTemplate} className="px-3 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
                   <Download className="w-3.5 h-3.5" /> Excel नमुना
                 </button>
@@ -1088,21 +1088,21 @@ export function AcademicsContentModule({
 
             {selectedQuizId && (
               <form onSubmit={handleAddQuestion} className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <input required placeholder="प्रश्न मजकूर" value={qForm.question_text} onChange={(e) => setQForm({ ...qForm, question_text: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input required placeholder="प्रश्न मजकूर" value={qForm.question_text} onChange={(e) => setQForm({ ...qForm, question_text: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <input required placeholder="पर्याय A" value={qForm.option_a} onChange={(e) => setQForm({ ...qForm, option_a: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                  <input required placeholder="पर्याय B" value={qForm.option_b} onChange={(e) => setQForm({ ...qForm, option_b: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                  <input required placeholder="पर्याय C" value={qForm.option_c} onChange={(e) => setQForm({ ...qForm, option_c: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                  <input required placeholder="पर्याय D" value={qForm.option_d} onChange={(e) => setQForm({ ...qForm, option_d: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  <input required placeholder="पर्याय A" value={qForm.option_a} onChange={(e) => setQForm({ ...qForm, option_a: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  <input required placeholder="पर्याय B" value={qForm.option_b} onChange={(e) => setQForm({ ...qForm, option_b: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  <input required placeholder="पर्याय C" value={qForm.option_c} onChange={(e) => setQForm({ ...qForm, option_c: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  <input required placeholder="पर्याय D" value={qForm.option_d} onChange={(e) => setQForm({ ...qForm, option_d: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 </div>
                 <div className="grid sm:grid-cols-3 gap-3">
-                  <select value={qForm.correct_option} onChange={(e) => setQForm({ ...qForm, correct_option: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                  <select value={qForm.correct_option} onChange={(e) => setQForm({ ...qForm, correct_option: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                     <option value="A">योग्य उत्तर: A</option>
                     <option value="B">योग्य उत्तर: B</option>
                     <option value="C">योग्य उत्तर: C</option>
                     <option value="D">योग्य उत्तर: D</option>
                   </select>
-                  <input placeholder="उत्तराचे स्पष्टीकरण" value={qForm.explanation} onChange={(e) => setQForm({ ...qForm, explanation: e.target.value })} className="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                  <input placeholder="उत्तराचे स्पष्टीकरण" value={qForm.explanation} onChange={(e) => setQForm({ ...qForm, explanation: e.target.value })} className="w-full min-w-0 sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 </div>
                 <button type="submit" className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer">प्रश्न जोडा</button>
               </form>

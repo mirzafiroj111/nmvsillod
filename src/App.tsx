@@ -128,7 +128,7 @@ export default function App() {
           onLogout={handleLogout}
         />
       ) : (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col justify-between selection:bg-orange-500 selection:text-white">
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col justify-between overflow-x-hidden selection:bg-orange-500 selection:text-white">
           <div>
             <PublicHeader
               currentRoute={publicRoute}
@@ -180,18 +180,18 @@ export default function App() {
             </main>
           </div>
 
-          <footer className="bg-blue-950 text-blue-200 py-8 border-t border-blue-900 no-print">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-              <div className="flex items-center gap-2.5">
-                <SchoolCrest className="w-7 h-7" logoUrl={s.school_logo} />
+          <footer className="bg-blue-950 text-blue-200 py-6 sm:py-8 border-t border-blue-900 no-print">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <SchoolCrest className="w-7 h-7 shrink-0" logoUrl={s.school_logo} />
                 <span>
                   © {new Date().getFullYear()} {s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड'} ·{' '}
                   {s.location || 'जि. छत्रपती संभाजीनगर, महाराष्ट्र'}
                 </span>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <span>Website developed by Sahil Mirza · 9011133698</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <button
                   type="button"
                   onClick={() => handleOpenLogin('super_admin')}

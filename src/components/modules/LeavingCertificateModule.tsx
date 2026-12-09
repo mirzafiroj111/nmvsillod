@@ -118,9 +118,10 @@ function LeavingCertificateSheet({
   ];
 
   return (
-    <div className="bg-white text-slate-900 border-2 border-slate-900 p-4 sm:p-5 rounded-none print:border-2 print:border-slate-900 print:p-4 max-w-[210mm] mx-auto">
-      {/* Top Copy Label & Official School Header */}
-      <div className="flex items-start justify-between gap-3 border-b-2 border-slate-900 pb-3 mb-2.5">
+    <div className="overflow-x-auto print:overflow-visible">
+      <div className="bg-white text-slate-900 border-2 border-slate-900 p-3.5 sm:p-5 rounded-none print:border-2 print:border-slate-900 print:p-4 max-w-[210mm] min-w-[300px] mx-auto">
+        {/* Top Copy Label & Official School Header */}
+        <div className="flex flex-col sm:flex-row print:flex-row items-start justify-between gap-3 border-b-2 border-slate-900 pb-3 mb-2.5">
         <div className="flex items-center gap-3">
           <SchoolCrest className="w-12 h-12 shrink-0" logoUrl={settings.school_logo} />
           <div>
@@ -203,6 +204,7 @@ function LeavingCertificateSheet({
           <div>
             <div className="h-8" />
             <p className="border-t border-slate-700 pt-1">मुख्याध्यापक स्वाक्षरी व शिक्का</p>
+          </div>
           </div>
         </div>
       </div>
@@ -401,7 +403,7 @@ export function LeavingCertificateModule({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold">
+            <div className="inline-flex flex-wrap rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setPrintCopyMode('both')}
@@ -409,7 +411,7 @@ export function LeavingCertificateModule({
                   printCopyMode === 'both' ? 'bg-orange-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                प्रथम + तृतीय प्रत (दोन्ही)
+                प्रथम + तृतीय प्रत
               </button>
               <button
                 type="button"
@@ -418,7 +420,7 @@ export function LeavingCertificateModule({
                   printCopyMode === 'first' ? 'bg-orange-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                फक्त प्रथम प्रत
+                प्रथम प्रत
               </button>
               <button
                 type="button"
@@ -427,7 +429,7 @@ export function LeavingCertificateModule({
                   printCopyMode === 'third' ? 'bg-orange-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                फक्त तृतीय प्रत
+                तृतीय प्रत
               </button>
             </div>
 
@@ -522,7 +524,7 @@ export function LeavingCertificateModule({
           {selectedStudent && form ? (
             <form
               onSubmit={handleIssueSubmit}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-5"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div>
@@ -843,8 +845,8 @@ export function LeavingCertificateModule({
           ) : (
             <div className="space-y-4">
               {/* Select Active Student */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 min-w-[220px]">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center gap-3">
+                <div className="relative w-full sm:min-w-[220px] sm:flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     placeholder="सक्रिय विद्यार्थ्याचे नाव किंवा GR क्रमांक शोधा..."
@@ -856,7 +858,7 @@ export function LeavingCertificateModule({
                 <select
                   value={classFilter}
                   onChange={(e) => setClassFilter(e.target.value)}
-                  className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  className="w-full sm:w-auto px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 >
                   <option value="सर्व">सर्व इयत्ता</option>
                   {SCHOOL_CLASSES.map((c) => (
@@ -918,8 +920,8 @@ export function LeavingCertificateModule({
 
       {subTab === 'history' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="relative w-full sm:min-w-[220px] sm:flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 placeholder="दाखला क्र., GR क्र. किंवा विद्यार्थ्याचे नाव शोधा..."

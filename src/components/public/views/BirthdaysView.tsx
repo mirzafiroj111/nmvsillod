@@ -128,19 +128,19 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-orange-600 via-rose-700 to-indigo-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+      <div className="bg-gradient-to-r from-orange-600 via-rose-700 to-indigo-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs font-semibold text-amber-200 uppercase tracking-widest flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4" /> वाढदिवस व विशेष शुभेच्छा
+            <Sparkles className="w-4 h-4 shrink-0" /> वाढदिवस व विशेष शुभेच्छा
           </p>
-          <span className="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold font-mono-num flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-amber-300" /> आजचा दिनांक: {todayDisplay}
+          <span className="px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold font-mono-num flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-amber-300 shrink-0" /> आजचा दिनांक: {todayDisplay}
           </span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-bold font-khand flex items-center gap-3">
-          <Cake className="w-9 h-9 sm:w-11 sm:h-11 text-amber-300 shrink-0" />
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight flex items-center gap-2.5 sm:gap-3">
+          <Cake className="w-7 h-7 sm:w-11 sm:h-11 text-amber-300 shrink-0" />
           आजचे वाढदिवस व शुभेच्छा
         </h1>
         <p className="text-orange-100 max-w-2xl text-sm sm:text-base">
@@ -175,11 +175,11 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
               return (
                 <div
                   key={b.id}
-                  className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${theme.gradient} text-white p-6 sm:p-8 shadow-2xl border ${theme.border}`}
+                  className={`relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r ${theme.gradient} text-white p-4 sm:p-8 shadow-2xl border ${theme.border}`}
                 >
                   <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] [background-size:18px_18px]" />
-                  <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 sm:gap-8">
-                    <div className="w-36 h-40 sm:w-44 sm:h-48 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/40 overflow-hidden flex items-end justify-center shrink-0 p-1.5 shadow-xl">
+                  <div className="relative z-10 flex flex-col md:flex-row items-center gap-4 sm:gap-8">
+                    <div className="w-28 h-32 sm:w-44 sm:h-48 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/40 overflow-hidden flex items-end justify-center shrink-0 p-1.5 shadow-xl">
                       {b.photo_url ? (
                         <img
                           src={getGoogleDriveDirectUrl(b.photo_url)}
@@ -189,14 +189,14 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-white/70">
-                          <User className="w-16 h-16" />
+                          <User className="w-14 h-14 sm:w-16 sm:h-16" />
                         </div>
                       )}
                     </div>
 
-                    <div className="flex-1 text-center md:text-left space-y-3">
+                    <div className="flex-1 min-w-0 text-center md:text-left space-y-3">
                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                        <span className={`px-3.5 py-1 rounded-full text-xs font-bold border ${theme.badge} inline-flex items-center gap-1.5`}>
+                        <span className={`px-3 sm:px-3.5 py-1 rounded-full text-xs font-bold border ${theme.badge} inline-flex items-center gap-1.5`}>
                           <Sparkles className="w-3.5 h-3.5" /> {b.occasion || 'हार्दिक शुभेच्छा'}
                         </span>
                         {b.banner_date && (
@@ -207,7 +207,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                       </div>
 
                       <div>
-                        <h3 className="text-2xl sm:text-4xl font-black font-khand tracking-wide drop-shadow-xs">
+                        <h3 className="text-xl sm:text-4xl font-black tracking-wide drop-shadow-xs break-words">
                           {b.person_name}
                         </h3>
                         {b.designation && (
@@ -218,7 +218,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                       </div>
 
                       {b.message && (
-                        <p className="text-sm sm:text-base text-white/95 leading-relaxed bg-black/15 rounded-2xl p-4 border border-white/15">
+                        <p className="text-xs sm:text-base text-white/95 leading-relaxed bg-black/15 rounded-2xl p-3.5 sm:p-4 border border-white/15">
                           {b.message}
                         </p>
                       )}
@@ -269,11 +269,11 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
             ))}
           </div>
         ) : students.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-3 shadow-xs">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center space-y-3 shadow-xs">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-orange-500 flex items-center justify-center">
               <Cake className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               आज ({todayDisplay}) कोणत्याही विद्यार्थ्याचा वाढदिवस नाही.
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
@@ -281,11 +281,11 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
             </p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {students.map((st) => (
               <div
                 key={st.id}
-                className="relative overflow-hidden bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-md hover:shadow-xl transition-all flex flex-col items-center text-center space-y-4"
+                className="relative overflow-hidden bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-md hover:shadow-xl transition-all flex flex-col items-center text-center space-y-4"
               >
                 <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-orange-500 via-amber-400 to-rose-500" />
                 <div className="relative pt-2">

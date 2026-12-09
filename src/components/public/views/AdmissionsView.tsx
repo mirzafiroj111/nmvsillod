@@ -89,31 +89,31 @@ export function AdmissionsView() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-      <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+      <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-300 uppercase tracking-widest">प्रवेश प्रक्रिया</p>
-        <h1 className="text-4xl sm:text-5xl font-bold font-khand">शैक्षणिक वर्ष २०२६-२७ नवीन प्रवेश अर्ज</h1>
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">शैक्षणिक वर्ष २०२६-२७ नवीन प्रवेश अर्ज</h1>
         <p className="text-orange-100 max-w-2xl text-sm sm:text-base">
           इयत्ता १ ली ते ९ वी साठी ऑनलाइन प्रवेश अर्ज भरा आणि अर्जाची स्थिती तपासा.
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xs">
+      <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        <div className="lg:col-span-8 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs">
           {admSuccess ? (
-            <div className="text-center py-10 space-y-4">
+            <div className="text-center py-8 sm:py-10 space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
                 ✓
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">प्रवेश अर्ज यशस्वीरीत्या नोंदवला गेला!</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">प्रवेश अर्ज यशस्वीरीत्या नोंदवला गेला!</h2>
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 विद्यार्थ्याचे नाव: <span className="font-bold">{admSuccess.student_name}</span>
               </p>
               <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 max-w-sm mx-auto">
                 <p className="text-xs text-blue-700 dark:text-blue-300">तुमचा अर्ज क्रमांक (Application No):</p>
-                <p className="text-xl font-black text-blue-900 dark:text-blue-200 font-mono-num">{admSuccess.application_no}</p>
+                <p className="text-lg sm:text-xl font-black text-blue-900 dark:text-blue-200 font-mono-num break-all">{admSuccess.application_no}</p>
               </div>
-              <div className="flex justify-center gap-4 pt-4">
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 pt-4">
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -249,7 +249,7 @@ export function AdmissionsView() {
               <button
                 type="submit"
                 disabled={admSubmitting}
-                className="px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold cursor-pointer shadow-md"
+                className="w-full sm:w-auto justify-center px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold cursor-pointer shadow-md inline-flex items-center"
               >
                 {admSubmitting ? 'सादर होत आहे...' : 'प्रवेश अर्ज सादर करा'}
               </button>
@@ -257,8 +257,8 @@ export function AdmissionsView() {
           )}
         </div>
 
-        <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+        <div className="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">प्रवेश अर्जाची स्थिती तपासा</h3>
             <form onSubmit={handleTrackAdmission} className="space-y-3">
               <input
@@ -289,7 +289,7 @@ export function AdmissionsView() {
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-2 text-xs text-slate-600 dark:text-slate-300">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs space-y-2 text-xs text-slate-600 dark:text-slate-300">
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">प्रवेशासाठी आवश्यक कागदपत्रे</h4>
             <p>• जन्म दाखला (Birth Certificate)</p>
             <p>• मागील शाळेचा सोडल्याचा दाखला (LC / TC)</p>

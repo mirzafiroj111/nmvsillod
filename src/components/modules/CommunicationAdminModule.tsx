@@ -386,18 +386,18 @@ export function CommunicationAdminModule({
                 setError(err instanceof Error ? err.message : 'सूचना प्रसिद्ध करताना त्रुटी आली.');
               }
             }}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3"
           >
             <div className="grid sm:grid-cols-3 gap-3">
-              <input required placeholder="सूचनेचे शीर्षक" value={nForm.title} onChange={(e) => setNForm({ ...nForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input type="date" value={nForm.notice_date} onChange={(e) => setNForm({ ...nForm, notice_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input type="date" placeholder="मुदत दिनांक" value={nForm.expiry_date} onChange={(e) => setNForm({ ...nForm, expiry_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <select value={nForm.target_class} onChange={(e) => setNForm({ ...nForm, target_class: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <input required placeholder="सूचनेचे शीर्षक" value={nForm.title} onChange={(e) => setNForm({ ...nForm, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={nForm.notice_date} onChange={(e) => setNForm({ ...nForm, notice_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" placeholder="मुदत दिनांक" value={nForm.expiry_date} onChange={(e) => setNForm({ ...nForm, expiry_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={nForm.target_class} onChange={(e) => setNForm({ ...nForm, target_class: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
                 {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
                 {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={nForm.target_audience} onChange={(e) => setNForm({ ...nForm, target_audience: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={nForm.target_audience} onChange={(e) => setNForm({ ...nForm, target_audience: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {!isTeacher && <option value="all">सर्वांसाठी</option>}
                 <option value="parents">{isTeacher ? 'माझ्या वर्गातील पालक' : 'फक्त पालक'}</option>
                 <option value="students">{isTeacher ? 'माझ्या वर्गातील विद्यार्थी' : 'फक्त विद्यार्थी'}</option>
@@ -408,9 +408,9 @@ export function CommunicationAdminModule({
                 महत्त्वाची सूचना हायलाइट करा
               </label>
             </div>
-            <textarea required rows={3} placeholder="सूचनेचा सविस्तर मजकूर" value={nForm.content} onChange={(e) => setNForm({ ...nForm, content: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <textarea required rows={3} placeholder="सूचनेचा सविस्तर मजकूर" value={nForm.content} onChange={(e) => setNForm({ ...nForm, content: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             <div className="flex flex-wrap items-center gap-3">
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setNForm((p) => ({ ...p, attachment_url: url })))} className="text-xs" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setNForm((p) => ({ ...p, attachment_url: url })))} className="w-full sm:w-auto text-xs" />
               <button type="submit" disabled={teacherHasNoClasses} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">सूचना प्रसिद्ध करा</button>
             </div>
           </form>
@@ -469,8 +469,8 @@ export function CommunicationAdminModule({
               तुम्हाला अद्याप कोणताही वर्ग नेमलेला नाही. कृपया मुख्याध्यापकांशी संपर्क साधून वर्ग नेमून घ्या.
             </div>
           )}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 grid lg:grid-cols-2 gap-6">
-            <div className="space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 grid lg:grid-cols-2 gap-4 sm:gap-6">
+            <div className="space-y-3 min-w-0">
               {waStudents.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold mb-1">
@@ -486,7 +486,7 @@ export function CommunicationAdminModule({
                         setWaPhone(s.parent_mobile || '');
                       }
                     }}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                   >
                     <option value="">-- विद्यार्थी निवडा --</option>
                     {waStudents.map((s) => (
@@ -498,7 +498,7 @@ export function CommunicationAdminModule({
                 </div>
               )}
               <label className="block text-xs font-semibold">संदेश प्रकार निवडा</label>
-              <select value={waTemplate} onChange={(e) => setWaTemplate(e.target.value)} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={waTemplate} onChange={(e) => setWaTemplate(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 <option value="absent">विद्यार्थी अनुपस्थिती सूचना</option>
                 <option value="exam">परीक्षा वेळापत्रक सूचना</option>
                 <option value="result">निकाल जाहीर सूचना</option>
@@ -509,21 +509,21 @@ export function CommunicationAdminModule({
                 <option value="announcement">महत्त्वाची घोषणा</option>
               </select>
               <div className="grid sm:grid-cols-2 gap-3">
-                <input placeholder="विद्यार्थ्याचे नाव (पर्यायी)" value={waStudent} onChange={(e) => setWaStudent(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <select value={waClass} onChange={(e) => setWaClass(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                <input placeholder="विद्यार्थ्याचे नाव (पर्यायी)" value={waStudent} onChange={(e) => setWaStudent(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <select value={waClass} onChange={(e) => setWaClass(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                   {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
                   {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <input type="date" value={waDate} onChange={(e) => setWaDate(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="पालकांचा मोबाईल (१० अंकी)" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input type="date" value={waDate} onChange={(e) => setWaDate(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input placeholder="पालकांचा मोबाईल (१० अंकी)" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               </div>
-              <textarea rows={3} placeholder="अतिरिक्त तपशील / विशेष सूचना" value={waCustomNote} onChange={(e) => setWaCustomNote(e.target.value)} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <textarea rows={3} placeholder="अतिरिक्त तपशील / विशेष सूचना" value={waCustomNote} onChange={(e) => setWaCustomNote(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
 
-            <div className="flex flex-col justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div>
+            <div className="flex flex-col justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 min-w-0">
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-500 mb-2">तयार झालेला मराठी संदेश:</p>
-                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                <pre className="whitespace-pre-wrap break-all sm:break-words overflow-x-auto font-sans text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                   {buildWhatsAppMessage()}
                 </pre>
               </div>
@@ -568,22 +568,22 @@ export function CommunicationAdminModule({
               setGForm({ ...gForm, title: '', media_url: '', description: '' });
               loadData();
             }}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3"
           >
             <div className="grid sm:grid-cols-3 gap-3">
-              <input required placeholder="शीर्षक" value={gForm.title} onChange={(e) => setGForm({ ...gForm, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <select value={gForm.category} onChange={(e) => setGForm({ ...gForm, category: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <input required placeholder="शीर्षक" value={gForm.title} onChange={(e) => setGForm({ ...gForm, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <select value={gForm.category} onChange={(e) => setGForm({ ...gForm, category: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 {GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={gForm.media_type} onChange={(e) => setGForm({ ...gForm, media_type: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              <select value={gForm.media_type} onChange={(e) => setGForm({ ...gForm, media_type: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
                 <option value="photo">फोटो</option>
                 <option value="video">व्हिडिओ लिंक</option>
               </select>
-              <input required placeholder="फोटो/व्हिडिओ URL किंवा अपलोड" value={gForm.media_url} onChange={(e) => setGForm({ ...gForm, media_url: e.target.value })} className="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-              <input type="date" value={gForm.event_date} onChange={(e) => setGForm({ ...gForm, event_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input required placeholder="फोटो/व्हिडिओ URL किंवा अपलोड" value={gForm.media_url} onChange={(e) => setGForm({ ...gForm, media_url: e.target.value })} className="w-full min-w-0 sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={gForm.event_date} onChange={(e) => setGForm({ ...gForm, event_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setGForm((p) => ({ ...p, media_url: url })))} className="text-xs" />
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0], (url) => setGForm((p) => ({ ...p, media_url: url })))} className="w-full sm:w-auto text-xs" />
               <button type="submit" className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold cursor-pointer">गॅलरीमध्ये जोडा</button>
             </div>
           </form>
@@ -723,7 +723,7 @@ export function CommunicationAdminModule({
                 setSavingWebsites(false);
               }
             }}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3"
           >
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
@@ -904,7 +904,7 @@ export function CommunicationAdminModule({
                 setSavingOrders(false);
               }
             }}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3"
           >
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
@@ -1103,7 +1103,7 @@ export function CommunicationAdminModule({
                 setSavingBanners(false);
               }
             }}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4"
           >
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
@@ -1197,7 +1197,7 @@ export function CommunicationAdminModule({
               />
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-4">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
               <div className="w-16 h-20 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-0.5">
                 {bForm.photo_url ? (
                   <img
@@ -1210,9 +1210,9 @@ export function CommunicationAdminModule({
                   <User className="w-6 h-6 text-slate-400" />
                 )}
               </div>
-              <div className="flex-1 min-w-[200px] space-y-1.5">
+              <div className="w-full sm:flex-1 sm:min-w-[200px] min-w-0 space-y-1.5">
                 <label className="block text-xs font-semibold">व्यक्तीचा फोटो अपलोड करा (PNG / JPG) किंवा लिंक पेस्ट करा</label>
-                <div className="flex flex-wrap gap-2 items-center">
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:items-center">
                   <input
                     type="file"
                     accept=".png,.jpg,.jpeg,.webp"
@@ -1220,13 +1220,13 @@ export function CommunicationAdminModule({
                       const f = e.target.files?.[0];
                       if (f) uploadFile(f, (url) => setBForm((p) => ({ ...p, photo_url: url })));
                     }}
-                    className="text-xs"
+                    className="w-full sm:w-auto text-xs"
                   />
                   <input
                     placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
                     value={bForm.photo_url}
                     onChange={(e) => setBForm({ ...bForm, photo_url: e.target.value })}
-                    className="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                    className="w-full sm:flex-1 sm:min-w-[180px] min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                   />
                 </div>
               </div>
@@ -1371,8 +1371,8 @@ export function CommunicationAdminModule({
           </div>
 
           {/* Preview of Today's Birthday Students */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold flex items-center gap-2">
                 <Cake className="w-4 h-4 text-orange-600" />
                 आजचे वाढदिवस - विद्यार्थी ({formatDateDDMMYYYY(todayBirthdays.today)})
@@ -1449,7 +1449,7 @@ export function CommunicationAdminModule({
             className="space-y-5"
           >
             {/* 1. School Identity, Year, UDISE, Logo & Banner Photo */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                 १. शाळेची ओळख, वर्ष, UDISE क्रमांक, लोगो व इमारतीचा फोटो
               </h3>
@@ -1485,7 +1485,7 @@ export function CommunicationAdminModule({
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                   <div className="w-16 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.school_logo ? (
                       <img src={getGoogleDriveDirectUrl(settings.school_logo)} alt="शाळा लोगो" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
@@ -1493,7 +1493,7 @@ export function CommunicationAdminModule({
                       <span className="text-[11px] text-slate-400 text-center px-1">डीफॉल्ट लोगो</span>
                     )}
                   </div>
-                  <div className="flex-1 min-w-0 space-y-1">
+                  <div className="w-full sm:flex-1 min-w-0 space-y-1">
                     <label className="block text-xs font-semibold">शाळेचा लोगो अपलोड करा (PNG/JPG)</label>
                     <input
                       type="file"
@@ -1520,7 +1520,7 @@ export function CommunicationAdminModule({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                   <div className="w-24 h-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.hero_image ? (
                       <img src={getGoogleDriveDirectUrl(settings.hero_image)} alt="शाळा इमारत" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -1528,7 +1528,7 @@ export function CommunicationAdminModule({
                       <span className="text-[11px] text-slate-400">फोटो नाही</span>
                     )}
                   </div>
-                  <div className="flex-1 min-w-0 space-y-1">
+                  <div className="w-full sm:flex-1 min-w-0 space-y-1">
                     <label className="block text-xs font-semibold">शाळेच्या इमारतीचा / बॅनर फोटो बदला</label>
                     <input
                       type="file"
@@ -1549,7 +1549,7 @@ export function CommunicationAdminModule({
             </div>
 
             {/* 2. Principal Info & Photo */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                 २. मुख्याध्यापकांची माहिती व फोटो
               </h3>
@@ -1564,7 +1564,7 @@ export function CommunicationAdminModule({
                     <input value={settings.principal_qualification || ''} onChange={(e) => setSettings({ ...settings, principal_qualification: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                   <div className="w-20 h-20 rounded-xl border border-slate-300 dark:border-slate-700 bg-white overflow-hidden flex items-center justify-center shrink-0">
                     {settings.principal_image ? (
                       <img src={getGoogleDriveDirectUrl(settings.principal_image)} alt="मुख्याध्यापक" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -1597,7 +1597,7 @@ export function CommunicationAdminModule({
             </div>
 
             {/* 3. President & Secretary PNG Photos for Home Page */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-5">
               <div>
                 <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                   ३. संस्थेचे अध्यक्ष व सचिव (मुखपृष्ठासाठी PNG फोटो व माहिती)
@@ -1610,7 +1610,7 @@ export function CommunicationAdminModule({
                 {/* President */}
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
                   <p className="text-xs font-bold text-orange-700 dark:text-orange-400">संस्थेचे अध्यक्ष</p>
-                  <div className="flex items-start gap-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                     <div className="w-24 h-28 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
                       {settings.president_image ? (
                         <img
@@ -1623,7 +1623,7 @@ export function CommunicationAdminModule({
                         <span className="text-[11px] text-slate-400 text-center px-1">PNG फोटो</span>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 space-y-2">
+                    <div className="w-full sm:flex-1 min-w-0 space-y-2">
                       <div>
                         <label className="block text-[11px] font-semibold mb-0.5">अध्यक्षांचे नाव</label>
                         <input
@@ -1659,12 +1659,12 @@ export function CommunicationAdminModule({
                       }}
                       className="w-full text-xs"
                     />
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <input
                         placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
                         value={settings.president_image || ''}
                         onChange={(e) => setSettings({ ...settings, president_image: e.target.value })}
-                        className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                       />
                       {settings.president_image && (
                         <button
@@ -1682,7 +1682,7 @@ export function CommunicationAdminModule({
                 {/* Secretary */}
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
                   <p className="text-xs font-bold text-blue-800 dark:text-blue-400">संस्थेचे सचिव</p>
-                  <div className="flex items-start gap-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                     <div className="w-24 h-28 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
                       {settings.secretary_image ? (
                         <img
@@ -1695,7 +1695,7 @@ export function CommunicationAdminModule({
                         <span className="text-[11px] text-slate-400 text-center px-1">PNG फोटो</span>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 space-y-2">
+                    <div className="w-full sm:flex-1 min-w-0 space-y-2">
                       <div>
                         <label className="block text-[11px] font-semibold mb-0.5">सचिवांचे नाव</label>
                         <input
@@ -1731,12 +1731,12 @@ export function CommunicationAdminModule({
                       }}
                       className="w-full text-xs"
                     />
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <input
                         placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
                         value={settings.secretary_image || ''}
                         onChange={(e) => setSettings({ ...settings, secretary_image: e.target.value })}
-                        className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                       />
                       {settings.secretary_image && (
                         <button
@@ -1754,7 +1754,7 @@ export function CommunicationAdminModule({
             </div>
 
             {/* 4. Sanstha Karyakarini (Executive Committee) */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
                 <div>
                   <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400">
@@ -1829,7 +1829,7 @@ export function CommunicationAdminModule({
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
-                        <div className="flex items-start gap-3">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                           <div className="w-20 h-24 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-1">
                             {member.photo_url ? (
                               <img
@@ -1842,7 +1842,7 @@ export function CommunicationAdminModule({
                               <span className="text-[11px] text-slate-400 text-center px-1">फोटो</span>
                             )}
                           </div>
-                          <div className="flex-1 min-w-0 space-y-2">
+                          <div className="w-full sm:flex-1 min-w-0 space-y-2">
                             <div>
                               <label className="block text-[11px] font-semibold mb-0.5">सदस्याचे पूर्ण नाव</label>
                               <input
@@ -1891,7 +1891,7 @@ export function CommunicationAdminModule({
             </div>
 
             {/* 5. School Welcome, History, Vision, Mission, Features, Activities, Achievements */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                 ५. शाळेची माहिती, इतिहास, वैशिष्ट्ये, उपक्रम, यश व पालक सूचना
               </h3>
@@ -1942,7 +1942,7 @@ export function CommunicationAdminModule({
             </div>
 
             {/* 6. Contact & Map */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
               <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">
                 ६. संपर्क माहिती व नकाशा
               </h3>
@@ -1986,7 +1986,7 @@ export function CommunicationAdminModule({
             <Database className="w-5 h-5 text-blue-700" /> डेटा बॅकअप, पुनर्संचयित व बदलांचा इतिहास
           </h2>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-2">
             <h3 className="text-sm font-bold flex items-center gap-2 text-blue-900 dark:text-blue-300">
               <Cloud className="w-4 h-4 text-orange-600" /> Supabase क्लाउड डेटाबेस व स्टोरेज कनेक्टिव्हिटी स्थिती
             </h3>
@@ -2005,8 +2005,8 @@ export function CommunicationAdminModule({
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
               <h3 className="text-sm font-bold">संपूर्ण डेटाबेस बॅकअप घ्या</h3>
               <p className="text-xs text-slate-500">विद्यार्थी, शिक्षक, हजेरी, PAT निकाल, सूचना व सर्व नोंदी JSON स्वरूपात सुरक्षित डाउनलोड करा.</p>
               <button type="button" onClick={handleExportBackup} className="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
@@ -2014,7 +2014,7 @@ export function CommunicationAdminModule({
               </button>
             </div>
             {role === 'super_admin' && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
                 <h3 className="text-sm font-bold">जुना डेटा पुनर्संचयित करा (Restore)</h3>
                 <p className="text-xs text-slate-500">यापूर्वी डाउनलोड केलेली .json बॅकअप फाईल निवडून डेटा पुनर्संचयित करा.</p>
                 <label className="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">

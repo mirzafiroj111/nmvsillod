@@ -57,14 +57,14 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-red-950 to-blue-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-3">
+      <div className="bg-gradient-to-r from-red-950 to-blue-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">
           शासकीय परिपत्रके व शासन निर्णय
         </p>
-        <h1 className="text-3xl sm:text-5xl font-bold font-khand flex items-center gap-3">
-          <FileText className="w-8 h-8 sm:w-10 sm:h-10 text-orange-400 shrink-0" />
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight flex items-center gap-2.5 sm:gap-3">
+          <FileText className="w-7 h-7 sm:w-10 sm:h-10 text-orange-400 shrink-0" />
           महत्त्वाचे शासन निर्णय व आदेश (GR)
         </h1>
         <p className="text-red-100 max-w-2xl text-sm sm:text-base">
@@ -79,7 +79,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
       )}
 
       {/* Filters & Search */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="flex flex-wrap gap-2">
           {departments.map((dept) => (
             <button
@@ -110,7 +110,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
 
       {/* Orders List */}
       {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-2">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center space-y-2">
           <FileText className="w-10 h-10 text-slate-400 mx-auto" />
           <p className="text-base font-bold text-slate-700 dark:text-slate-200">कोणताही शासन निर्णय आढळला नाही.</p>
           <p className="text-xs text-slate-500">
@@ -125,7 +125,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
             return (
               <div
                 key={order.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6"
               >
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +138,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug break-words">
                     {order.title}
                   </h3>
                   {order.description && (
@@ -148,11 +148,11 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => shareOnWhatsApp(order.title, `विभाग: ${order.department || 'शालेय शिक्षण विभाग'} · दिनांक: ${formatDateDDMMYYYY(order.order_date) || 'N/A'}`, safeUrl)}
-                    className="px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" /> व्हॉट्सअँप शेअर
                   </button>
@@ -160,7 +160,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
                     href={safeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                    className="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                   >
                     GR पहा <ExternalLink className="w-4 h-4" />
                   </a>

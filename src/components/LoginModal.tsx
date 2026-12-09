@@ -86,30 +86,30 @@ export function LoginModal({ isOpen, initialRole = 'super_admin', lang, onClose,
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden max-h-[94vh] flex flex-col my-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-blue-950 text-white">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-blue-950 text-white shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <SchoolCrest className="w-9 h-9 shrink-0" />
-            <div>
-              <h2 className="text-base font-bold leading-tight">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold leading-tight truncate">
                 {lang === 'mr' ? 'डिजिटल शालेय पोर्टल लॉगिन' : 'Digital School Portal Login'}
               </h2>
-              <p className="text-xs text-blue-200">नॅशनल मराठी विद्यालय, सिल्लोड</p>
+              <p className="text-xs text-blue-200 truncate">नॅशनल मराठी विद्यालय, सिल्लोड</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors shrink-0"
             aria-label="बंद करा"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6 overflow-y-auto">
           {/* Role Switcher */}
           <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
             {lang === 'mr' ? 'तुमची भूमिका निवडा:' : 'Select Role:'}

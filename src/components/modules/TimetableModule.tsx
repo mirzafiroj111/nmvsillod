@@ -195,7 +195,7 @@ export function TimetableModule({ role, initialTeacherId }: TimetableModuleProps
 
       {/* Principal / Super Admin Add or Update Form */}
       {canEdit && (
-        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold">{editingId ? 'तासिका वेळापत्रक संपादन' : 'नवीन तासिका जोडा'}</h3>
             {editingId && (
@@ -319,11 +319,11 @@ export function TimetableModule({ role, initialTeacherId }: TimetableModuleProps
 
       {/* Filter Bar */}
       {canEdit && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap gap-3 items-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 items-stretch sm:items-center">
           <select
             value={filterTeacherId}
             onChange={(e) => setFilterTeacherId(e.target.value)}
-            className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+            className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
           >
             <option value="">सर्व अखत्यारीतील शिक्षक</option>
             {teachers.map((t) => (
@@ -335,7 +335,7 @@ export function TimetableModule({ role, initialTeacherId }: TimetableModuleProps
           <select
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
-            className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+            className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
           >
             <option value="सर्व">सर्व इयत्ता</option>
             {SCHOOL_CLASSES.map((c) => (

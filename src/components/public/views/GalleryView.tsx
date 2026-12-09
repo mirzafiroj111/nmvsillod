@@ -17,10 +17,10 @@ export function GalleryView({ gallery }: GalleryViewProps) {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-      <div className="bg-gradient-to-r from-pink-900 to-slate-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
+      <div className="bg-gradient-to-r from-pink-900 to-slate-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">फोटो व व्हिडिओ गॅलरी</p>
-        <h1 className="text-4xl sm:text-5xl font-bold font-khand">शाळेतील उपक्रम व आठवणी</h1>
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">शाळेतील उपक्रम व आठवणी</h1>
         <p className="text-pink-100 max-w-2xl text-sm sm:text-base">
           क्रीडा स्पर्धा, विज्ञान प्रदर्शन, सांस्कृतिक कार्यक्रम व गणवेशधारी विद्यार्थ्यांचे छायाचित्रे.
         </p>
@@ -31,7 +31,7 @@ export function GalleryView({ gallery }: GalleryViewProps) {
           <button
             type="button"
             onClick={() => setSelectedCat('सर्व')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold cursor-pointer ${
               selectedCat === 'सर्व' ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
             }`}
           >
@@ -42,7 +42,7 @@ export function GalleryView({ gallery }: GalleryViewProps) {
               key={cat}
               type="button"
               onClick={() => setSelectedCat(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold cursor-pointer ${
                 selectedCat === cat ? 'bg-orange-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
               }`}
             >
@@ -52,13 +52,13 @@ export function GalleryView({ gallery }: GalleryViewProps) {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {filtered.map((g) => (
           <button
             key={g.id}
             type="button"
             onClick={() => setLightbox(g)}
-            className="group text-left rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer shadow-xs"
+            className="group text-left rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer shadow-xs"
           >
             <div className="aspect-[4/3] bg-slate-200 dark:bg-slate-800 relative overflow-hidden">
               {g.media_type === 'video' ? (
@@ -75,9 +75,9 @@ export function GalleryView({ gallery }: GalleryViewProps) {
                 />
               )}
             </div>
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               <p className="text-xs text-orange-600 font-semibold">{g.category} · {formatDateDDMMYYYY(g.event_date)}</p>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1 line-clamp-1">{g.title}</h3>
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1 line-clamp-1">{g.title}</h3>
               {g.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{g.description}</p>}
             </div>
           </button>
@@ -85,14 +85,14 @@ export function GalleryView({ gallery }: GalleryViewProps) {
       </div>
 
       {lightbox && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
-          <div className="max-w-3xl w-full bg-white dark:bg-slate-900 rounded-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{lightbox.title}</h3>
+        <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-4" onClick={() => setLightbox(null)}>
+          <div className="max-w-3xl w-full bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 dark:border-slate-800">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">{lightbox.title}</h3>
                 <p className="text-xs text-slate-500">{lightbox.category} · {formatDateDDMMYYYY(lightbox.event_date)}</p>
               </div>
-              <button type="button" onClick={() => setLightbox(null)} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" onClick={() => setLightbox(null)} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>

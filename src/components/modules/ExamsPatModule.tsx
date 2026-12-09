@@ -325,40 +325,40 @@ export function ExamsPatModule({ role, assignedClasses = [] }: { role: UserRole;
       {msg && <div className="p-3 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 text-xs text-green-700">{msg}</div>}
 
       {showCreate && !teacherHasNoClasses && (
-        <form onSubmit={handleCreateExam} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <form onSubmit={handleCreateExam} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
           <h3 className="text-sm font-bold">नवीन PAT / सत्र परीक्षा तयार करा</h3>
           <div className="grid sm:grid-cols-3 gap-3">
-            <input required placeholder="परीक्षेचे नाव (उदा. PAT प्रथम सत्र - मराठी)" value={newExam.title} onChange={(e) => setNewExam({ ...newExam, title: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <select value={newExam.exam_type} onChange={(e) => setNewExam({ ...newExam, exam_type: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <input required placeholder="परीक्षेचे नाव (उदा. PAT प्रथम सत्र - मराठी)" value={newExam.title} onChange={(e) => setNewExam({ ...newExam, title: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <select value={newExam.exam_type} onChange={(e) => setNewExam({ ...newExam, exam_type: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               <option value="PAT-1">PAT प्रथम सत्र</option>
               <option value="PAT-2">PAT द्वितीय सत्र</option>
               <option value="Unit">घटक चाचणी</option>
               <option value="Term-1">प्रथम सत्र परीक्षा</option>
               <option value="Term-2">द्वितीय सत्र / वार्षिक</option>
             </select>
-            <select value={newExam.class_name} onChange={(e) => setNewExam({ ...newExam, class_name: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <select value={newExam.class_name} onChange={(e) => setNewExam({ ...newExam, class_name: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {classOptions.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={newExam.subject} onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <select value={newExam.subject} onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {SCHOOL_SUBJECTS.map((sub) => <option key={sub} value={sub}>{sub}</option>)}
             </select>
-            <input type="number" min={0} placeholder="लेखी कमाल गुण" value={newExam.max_marks} onChange={(e) => setNewExam({ ...newExam, max_marks: Number(e.target.value) })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <input type="number" min={0} placeholder="तोंडी कमाल गुण" value={newExam.oral_max_marks} onChange={(e) => setNewExam({ ...newExam, oral_max_marks: Number(e.target.value) })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <input type="number" min={0} placeholder="अंतर्गत मूल्यमापन" value={newExam.internal_max_marks} onChange={(e) => setNewExam({ ...newExam, internal_max_marks: Number(e.target.value) })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <input type="date" value={newExam.exam_date} onChange={(e) => setNewExam({ ...newExam, exam_date: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-            <input placeholder="वेळापत्रक टीप" value={newExam.schedule_note} onChange={(e) => setNewExam({ ...newExam, schedule_note: e.target.value })} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <input type="number" min={0} placeholder="लेखी कमाल गुण" value={newExam.max_marks} onChange={(e) => setNewExam({ ...newExam, max_marks: Number(e.target.value) })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <input type="number" min={0} placeholder="तोंडी कमाल गुण" value={newExam.oral_max_marks} onChange={(e) => setNewExam({ ...newExam, oral_max_marks: Number(e.target.value) })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <input type="number" min={0} placeholder="अंतर्गत मूल्यमापन" value={newExam.internal_max_marks} onChange={(e) => setNewExam({ ...newExam, internal_max_marks: Number(e.target.value) })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <input type="date" value={newExam.exam_date} onChange={(e) => setNewExam({ ...newExam, exam_date: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+            <input placeholder="वेळापत्रक टीप" value={newExam.schedule_note} onChange={(e) => setNewExam({ ...newExam, schedule_note: e.target.value })} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <button type="submit" className="px-5 py-2 rounded-lg bg-orange-600 text-white text-xs font-semibold cursor-pointer">परीक्षा जतन करा</button>
         </form>
       )}
 
       {/* Exam Selector & Summary */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-2.5 sm:gap-3">
           <select
             value={selectedExam?.id || ''}
             onChange={(e) => setSelectedExam(exams.find((ex) => ex.id === Number(e.target.value)) || null)}
-            className="px-3.5 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+            className="w-full sm:w-auto max-w-full px-3.5 py-2 text-sm font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
           >
             {exams.map((ex) => (
               <option key={ex.id} value={ex.id}>
@@ -424,26 +424,26 @@ export function ExamsPatModule({ role, assignedClasses = [] }: { role: UserRole;
 
       {/* Analysis KPIs + Chart */}
       {selectedExam && (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid grid-cols-2 gap-4">
+        <div className="grid lg:grid-cols-12 gap-4 sm:gap-5">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 grid grid-cols-2 gap-3 sm:gap-4 min-w-0">
             <div>
               <p className="text-xs text-slate-500">कमाल गुण</p>
-              <p className="text-2xl font-bold tabular-nums">{grandMax}</p>
+              <p className="text-xl sm:text-2xl font-bold tabular-nums">{grandMax}</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">सरासरी निकाल</p>
-              <p className="text-2xl font-bold text-blue-800 dark:text-blue-400 tabular-nums">{avgPct}%</p>
+              <p className="text-xl sm:text-2xl font-bold text-blue-800 dark:text-blue-400 tabular-nums">{avgPct}%</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">उत्तीर्ण विद्यार्थी</p>
-              <p className="text-2xl font-bold text-green-700 tabular-nums">{passCount} / {presentGraded.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-green-700 tabular-nums">{passCount} / {presentGraded.length}</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">गैरहजर</p>
-              <p className="text-2xl font-bold text-red-600 tabular-nums">{computedRows.length - presentGraded.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-red-600 tabular-nums">{computedRows.length - presentGraded.length}</p>
             </div>
           </div>
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 h-48">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 h-48 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={computedRows.slice(0, 12).map((r) => ({ name: r.full_name.split(' ')[0], pct: r.pct }))}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -505,7 +505,7 @@ export function ExamsPatModule({ role, assignedClasses = [] }: { role: UserRole;
                         next[idx] = { ...r, written_marks: Number(e.target.value) };
                         setMarkRows(next);
                       }}
-                      className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                      className="w-14 sm:w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
                     />
                   </td>
                   <td className="py-2 px-3">
@@ -520,7 +520,7 @@ export function ExamsPatModule({ role, assignedClasses = [] }: { role: UserRole;
                         next[idx] = { ...r, oral_marks: Number(e.target.value) };
                         setMarkRows(next);
                       }}
-                      className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                      className="w-14 sm:w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
                     />
                   </td>
                   <td className="py-2 px-3">
@@ -535,7 +535,7 @@ export function ExamsPatModule({ role, assignedClasses = [] }: { role: UserRole;
                         next[idx] = { ...r, internal_marks: Number(e.target.value) };
                         setMarkRows(next);
                       }}
-                      className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                      className="w-14 sm:w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
                     />
                   </td>
                   <td className="py-2 px-3 text-right font-bold tabular-nums">{tot} / {grandMax}</td>

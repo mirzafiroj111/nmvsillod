@@ -241,19 +241,19 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
 
       {/* Filter Toolbar */}
       {subTab !== 'logs' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
-          <div className="flex flex-wrap gap-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-wrap gap-3 items-center justify-between">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
             {subTab === 'monthly' ? (
-              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             ) : (
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             )}
-            <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
               {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
               {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={divFilter} onChange={(e) => setDivFilter(e.target.value)} className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <select value={divFilter} onChange={(e) => setDivFilter(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               <option value="सर्व">सर्व तुकडी</option>
               {SCHOOL_DIVISIONS.map((d) => <option key={d} value={d}>तुकडी {d}</option>)}
             </select>
@@ -395,7 +395,7 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
       )}
 
       {subTab === 'absent' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5">
           {absentList.length === 0 ? (
             <p className="text-sm text-slate-500 text-center py-6">या वर्गात आज कोणीही विद्यार्थी गैरहजर नाही.</p>
           ) : (

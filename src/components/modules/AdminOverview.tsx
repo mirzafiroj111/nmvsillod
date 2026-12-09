@@ -192,7 +192,7 @@ export function AdminOverview({
       )}
 
       {showGuide && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-sm space-y-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 text-sm space-y-3">
           <h3 className="text-base font-bold text-blue-900 dark:text-blue-300">
             स्मार्ट डिजिटल स्कूल प्रणाली — मराठी वापर मार्गदर्शक
           </h3>
@@ -233,7 +233,7 @@ export function AdminOverview({
       )}
 
       {/* KPI Cards */}
-      <div className={`grid grid-cols-2 sm:grid-cols-3 ${isTeacher ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-4`}>
+      <div className={`grid grid-cols-2 sm:grid-cols-3 ${isTeacher ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3 sm:gap-4`}>
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
@@ -241,13 +241,13 @@ export function AdminOverview({
               key={k.label}
               type="button"
               onClick={() => onNavigate(k.action)}
-              className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600 transition-colors cursor-pointer"
+              className="text-left p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-600 transition-colors cursor-pointer min-w-0"
             >
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2 gap-1">
                 <span className="text-xs font-medium line-clamp-1">{k.label}</span>
                 <Icon className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
               </div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white font-mono-num tabular-nums">{k.value}</p>
+              <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-mono-num tabular-nums">{k.value}</p>
             </button>
           );
         })}
@@ -255,8 +255,8 @@ export function AdminOverview({
 
       {/* Teacher Quick Actions & Today's Timetable */}
       {isTeacher && (
-        <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+        <div className="grid lg:grid-cols-12 gap-4 sm:gap-6">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">वर्गशिक्षक तत्पर कृती</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -298,8 +298,8 @@ export function AdminOverview({
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 text-orange-600" /> आजचे माझे वेळापत्रक
               </h3>
@@ -343,7 +343,7 @@ export function AdminOverview({
 
       {/* Principal's Under-Authority Teachers & Class Assignment Overview */}
       {isPrincipal && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">माझ्या अखत्यारीतील शिक्षक व वर्ग वाटप</h3>
@@ -351,7 +351,7 @@ export function AdminOverview({
                 शिक्षकांना वर्ग नेमून द्या, माहिती संपादित करा किंवा साप्ताहिक वेळापत्रक अपडेट करा.
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => onNavigate('teachers')}
@@ -432,8 +432,8 @@ export function AdminOverview({
       )}
 
       {/* Charts */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+      <div className="grid lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">
             {isTeacher ? 'माझ्या वर्गातील विद्यार्थी संख्या' : 'इयत्तानिहाय विद्यार्थी संख्या'}
           </h3>
@@ -450,7 +450,7 @@ export function AdminOverview({
           </div>
         </div>
 
-        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">परीक्षा निकाल सरासरी (%)</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -468,8 +468,8 @@ export function AdminOverview({
 
       {/* Super Admin Only: Recent Audit Logs */}
       {isSuperAdmin && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">अलीकडील नोंदी (Audit History)</h3>
             <button
               type="button"

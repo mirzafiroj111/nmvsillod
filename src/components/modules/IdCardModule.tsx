@@ -78,7 +78,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
               setExcelCards(null);
               setClassFilter(e.target.value);
             }}
-            className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+            className="w-full sm:w-auto px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
           >
             {!isTeacher && <option value="सर्व">सर्व इयत्ता</option>}
             {teacherHasNoClasses && <option value="">नेमलेला वर्ग नाही</option>}
@@ -87,7 +87,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
           <select
             value={side}
             onChange={(e) => setSide(e.target.value as typeof side)}
-            className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+            className="w-full sm:w-auto px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
           >
             <option value="both">समोरील + मागील बाजू</option>
             <option value="front">फक्त समोरील बाजू</option>
@@ -159,7 +159,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
           <div key={s.id} className="flex flex-wrap gap-3 justify-center print-break-inside-avoid">
             {/* Front Side */}
             {(side === 'both' || side === 'front') && (
-              <div className="w-[320px] rounded-xl overflow-hidden border-2 border-blue-900 bg-white text-slate-900 shadow-sm flex flex-col">
+              <div className="w-full max-w-[320px] print:w-[320px] rounded-xl overflow-hidden border-2 border-blue-900 bg-white text-slate-900 shadow-sm flex flex-col">
                 <div className="bg-blue-900 text-white px-3 py-2.5 flex items-center gap-2.5">
                   <SchoolCrest className="w-8 h-8 shrink-0" logoUrl={settings.school_logo} />
                   <div>
@@ -195,7 +195,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
 
             {/* Back Side */}
             {(side === 'both' || side === 'back') && (
-              <div className="w-[320px] rounded-xl overflow-hidden border-2 border-slate-400 bg-white text-slate-900 shadow-sm flex flex-col justify-between p-4 text-[11px]">
+              <div className="w-full max-w-[320px] print:w-[320px] rounded-xl overflow-hidden border-2 border-slate-400 bg-white text-slate-900 shadow-sm flex flex-col justify-between p-4 text-[11px]">
                 <div className="space-y-1.5">
                   <p className="font-bold text-blue-950 text-xs border-b border-slate-200 pb-1">
                     महत्त्वाची माहिती व पत्ता
