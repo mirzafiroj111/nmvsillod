@@ -10,6 +10,7 @@ import {
   Database,
   ExternalLink,
   FileSpreadsheet,
+  FileText,
   Gift,
   Globe,
   ScrollText,
@@ -39,6 +40,7 @@ import { AttendanceModule } from './modules/AttendanceModule';
 import { CommunicationAdminModule } from './modules/CommunicationAdminModule';
 import { ExamsPatModule } from './modules/ExamsPatModule';
 import { IdCardModule } from './modules/IdCardModule';
+import { LeavingCertificateModule } from './modules/LeavingCertificateModule';
 import { ParentStudentPortal } from './modules/ParentStudentPortal';
 import { StudentsModule } from './modules/StudentsModule';
 import { TimetableModule } from './modules/TimetableModule';
@@ -72,6 +74,7 @@ export function DashboardShell({
   const [assignedClasses, setAssignedClasses] = useState<string[]>([]);
   const [assignedSubjects, setAssignedSubjects] = useState<string[]>([]);
   const [timetableTeacherId, setTimetableTeacherId] = useState<number | null>(null);
+  const [lcStudentId, setLcStudentId] = useState<number | null>(null);
   const [ephemeralDbWarning, setEphemeralDbWarning] = useState(false);
 
   const refreshSettings = useCallback(() => {
@@ -138,6 +141,11 @@ export function DashboardShell({
         { id: 'attendance', label: 'डिजिटल हजेरी', icon: CalendarCheck },
         { id: 'exams', label: 'PAT व परीक्षा निकाल', icon: FileSpreadsheet },
         { id: 'idcards', label: 'डिजिटल ओळखपत्र', icon: CreditCard },
+        ...(isPrincipalOrAdmin
+          ? [
+              { id: 'leaving-certificates', label: 'शाळा सोडण्याचे प्रमाणपत्र (LC)', icon: FileText },
+            ]
+          : []),
         { id: 'homework', label: 'गृहपाठ', icon: ClipboardList },
         { id: 'materials', label: 'अभ्यास साहित्य', icon: BookOpen },
         { id: 'library', label: 'डिजिटल ग्रंथालय', icon: Library },
@@ -338,7 +346,14 @@ export function DashboardShell({
                 <TimetableModule role={user.role} initialTeacherId={timetableTeacherId} />
               )}
               {activeTab === 'students' && (
-                <StudentsModule role={user.role} assignedClasses={assignedClasses} />
+                <StudentsModule
+                  role={user.role}
+                  assignedClasses={assignedClasses}
+                  onOpenLeavingCertificate={(sid) => {
+                    setLcStudentId(sid);
+                    setActiveTab('leaving-certificates');
+                  }}
+                />
               )}
               {activeTab === 'attendance' && (
                 <AttendanceModule role={user.role} assignedClasses={assignedClasses} />
@@ -348,6 +363,13 @@ export function DashboardShell({
               )}
               {activeTab === 'idcards' && (
                 <IdCardModule role={user.role} assignedClasses={assignedClasses} />
+              )}
+              {activeTab === 'leaving-certificates' && isPrincipalOrAdmin && (
+                <LeavingCertificateModule
+                  role={user.role}
+                  initialStudentId={lcStudentId}
+                  onClearInitialStudent={() => setLcStudentId(null)}
+                />
               )}
               {(activeTab === 'teachers' ||
                 activeTab === 'users' ||

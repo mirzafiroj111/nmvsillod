@@ -29,6 +29,43 @@ export interface Student {
   religion?: string;
   caste?: string;
   category?: string;
+  status?: 'active' | 'left';
+  left_date?: string;
+  created_at?: string;
+}
+
+export interface LeavingCertificate {
+  id: number;
+  lc_no: string;
+  student_id: number;
+  gr_no: string;
+  student_full_name: string;
+  mother_name: string;
+  father_or_parent_name: string;
+  student_uid: string;
+  aadhar_no: string;
+  nationality: string;
+  mother_tongue: string;
+  religion: string;
+  caste: string;
+  sub_caste: string;
+  category: string;
+  birth_place: string;
+  dob: string;
+  dob_words: string;
+  previous_school: string;
+  admission_date: string;
+  admission_class: string;
+  progress: string;
+  conduct: string;
+  leaving_date: string;
+  studying_class: string;
+  studying_since: string;
+  reason_for_leaving: string;
+  remarks: string;
+  issue_date: string;
+  photo_url: string;
+  issued_by: string;
   created_at?: string;
 }
 

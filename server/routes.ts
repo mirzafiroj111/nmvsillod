@@ -85,7 +85,7 @@ async function getTeacherAssignedSubjects(user: AuthUser): Promise<string[]> {
 async function getStudentInfo(user: AuthUser): Promise<{ id: number; class_name: string; division: string } | null> {
   if ((user.role !== 'parent' && user.role !== 'student') || !user.ref_id) return null;
   const row = await dbGet<{ id: number; class_name: string; division: string }>(
-    'SELECT id, class_name, division FROM students WHERE id = ?',
+    "SELECT id, class_name, division FROM students WHERE id = ? AND COALESCE(status, 'active') = 'active'",
     user.ref_id
   );
   return row || null;
@@ -438,7 +438,7 @@ export function registerRoutes(app: express.Application) {
         today
       );
       const gallery = await dbAll('SELECT * FROM gallery ORDER BY id DESC LIMIT 20');
-      const totalStudents = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM students'))?.c || 0);
+      const totalStudents = Number((await dbGet<{ c: number }>("SELECT COUNT(*) as c FROM students WHERE COALESCE(status, 'active') = 'active'"))?.c || 0);
       const totalTeachers = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM teachers'))?.c || 0);
       const totalBooks = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM library_books'))?.c || 0);
       const totalQuizzes = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM mcq_quizzes WHERE is_published = 1'))?.c || 0);
@@ -467,7 +467,7 @@ export function registerRoutes(app: express.Application) {
       }>(
         `SELECT id, full_name, class_name, division, photo_url, dob
          FROM students
-         WHERE dob != ''
+         WHERE dob != '' AND COALESCE(status, 'active') = 'active'
          ORDER BY class_name ASC, division ASC, full_name ASC`
       );
       const students = rows.filter((st) => {
@@ -974,7 +974,7 @@ export function registerRoutes(app: express.Application) {
 
         const placeholders = assigned.map(() => '?').join(',');
         const totalStudents = Number(
-          (await dbGet<{ c: number }>(`SELECT COUNT(*) as c FROM students WHERE class_name IN (${placeholders})`, ...assigned))?.c || 0
+          (await dbGet<{ c: number }>(`SELECT COUNT(*) as c FROM students WHERE COALESCE(status, 'active') = 'active' AND class_name IN (${placeholders})`, ...assigned))?.c || 0
         );
         const activeExams = Number(
           (await dbGet<{ c: number }>(`SELECT COUNT(*) as c FROM exams WHERE class_name IN (${placeholders})`, ...assigned))?.c || 0
@@ -1011,7 +1011,7 @@ export function registerRoutes(app: express.Application) {
         const attendancePercent = markedCount > 0 ? Math.round((presentToday / markedCount) * 100) : 0;
 
         const classCounts = await dbAll(
-          `SELECT class_name, COUNT(*) as count FROM students WHERE class_name IN (${placeholders}) GROUP BY class_name ORDER BY class_name`,
+          `SELECT class_name, COUNT(*) as count FROM students WHERE COALESCE(status, 'active') = 'active' AND class_name IN (${placeholders}) GROUP BY class_name ORDER BY class_name`,
           ...assigned
         );
 
@@ -1057,12 +1057,12 @@ export function registerRoutes(app: express.Application) {
         return;
       }
 
-      const totalStudents = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM students'))?.c || 0);
+      const totalStudents = Number((await dbGet<{ c: number }>("SELECT COUNT(*) as c FROM students WHERE COALESCE(status, 'active') = 'active'"))?.c || 0);
       const totalTeachers =
         user.role === 'principal'
           ? Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM teachers WHERE principal_id = ? OR principal_id IS NULL', user.id))?.c || 0)
           : Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM teachers'))?.c || 0);
-      const totalClasses = Number((await dbGet<{ c: number }>('SELECT COUNT(DISTINCT class_name) as c FROM students'))?.c || 0);
+      const totalClasses = Number((await dbGet<{ c: number }>("SELECT COUNT(DISTINCT class_name) as c FROM students WHERE COALESCE(status, 'active') = 'active'"))?.c || 0);
       const activeExams = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM exams'))?.c || 0);
       const newNotices = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM notices'))?.c || 0);
       const pendingAdmissions = Number((await dbGet<{ c: number }>("SELECT COUNT(*) as c FROM admissions WHERE status = 'pending'"))?.c || 0);
@@ -1091,7 +1091,7 @@ export function registerRoutes(app: express.Application) {
       const recentLogs =
         user.role === 'super_admin' ? await dbAll('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8') : [];
       const classCounts = await dbAll(
-        'SELECT class_name, COUNT(*) as count FROM students GROUP BY class_name ORDER BY class_name'
+        "SELECT class_name, COUNT(*) as count FROM students WHERE COALESCE(status, 'active') = 'active' GROUP BY class_name ORDER BY class_name"
       );
 
       const examPerf = await dbAll(
@@ -1154,7 +1154,10 @@ export function registerRoutes(app: express.Application) {
           res.json({ students: [], total: 0 });
           return;
         }
-        const student = await dbGet('SELECT * FROM students WHERE id = ?', user.ref_id);
+        const student = await dbGet(
+          "SELECT * FROM students WHERE id = ? AND COALESCE(status, 'active') = 'active'",
+          user.ref_id
+        );
         res.json({ students: student ? [student] : [], total: student ? 1 : 0 });
         return;
       }
@@ -1166,7 +1169,7 @@ export function registerRoutes(app: express.Application) {
       const limit = Math.min(5000, Math.max(1, Number(req.query.limit || 100)));
       const offset = (page - 1) * limit;
 
-      let where = 'WHERE 1=1';
+      let where = "WHERE COALESCE(status, 'active') = 'active'";
       const params: unknown[] = [];
 
       if (user.role === 'teacher') {
@@ -1357,9 +1360,12 @@ export function registerRoutes(app: express.Application) {
             errors.push(`ओळ ${idx + 1}: GR क्रमांक, नाव किंवा इयत्ता रिकामी आहे.`);
             continue;
           }
-          const existing = await tx.get<{ id: number }>('SELECT id FROM students WHERE gr_no = ?', grNo);
+          const existing = await tx.get<{ id: number; status?: string }>(
+            'SELECT id, status FROM students WHERE gr_no = ?',
+            grNo
+          );
           if (existing) {
-            if (allowOverwrite) {
+            if (allowOverwrite && (existing.status || 'active') === 'active') {
               await tx.run(
                 `UPDATE students SET roll_no = ?, full_name = ?, dob = ?, gender = ?, blood_group = ?, class_name = ?, division = ?, admission_date = ?, parent_name = ?, parent_mobile = ?, address = ?, academic_info = ?, religion = ?, caste = ?, category = ?, updated_at = ?
                  WHERE id = ?`,
@@ -1958,7 +1964,7 @@ export function registerRoutes(app: express.Application) {
                a.id as attendance_id, COALESCE(a.status, 'unmarked') as status, a.marked_by, a.updated_at
         FROM students s
         LEFT JOIN attendance a ON a.student_id = s.id AND a.date = ?
-        WHERE 1=1
+        WHERE COALESCE(s.status, 'active') = 'active'
       `;
       const params: unknown[] = [date];
       if (user.role === 'teacher') {
@@ -2012,7 +2018,7 @@ export function registerRoutes(app: express.Application) {
           if (!['present', 'absent', 'leave'].includes(status)) continue;
 
           const stu = await tx.get<{ id: number; full_name: string; class_name: string; division: string }>(
-            'SELECT id, full_name, class_name, division FROM students WHERE id = ?',
+            "SELECT id, full_name, class_name, division FROM students WHERE id = ? AND COALESCE(status, 'active') = 'active'",
             studentId
           );
           if (!stu) continue;
@@ -2105,7 +2111,7 @@ export function registerRoutes(app: express.Application) {
                SUM(CASE WHEN a.status = 'leave' THEN 1 ELSE 0 END) as leave_days
         FROM students s
         LEFT JOIN attendance a ON a.student_id = s.id AND substr(a.date, 1, 7) = ?
-        WHERE 1=1
+        WHERE COALESCE(s.status, 'active') = 'active'
       `;
       const params: unknown[] = [month];
       if (user.role === 'teacher') {
@@ -2310,7 +2316,7 @@ export function registerRoutes(app: express.Application) {
                 COALESCE(m.remarks, '') as remarks
          FROM students s
          LEFT JOIN exam_marks m ON m.student_id = s.id AND m.exam_id = ?
-         WHERE s.class_name = ?
+         WHERE s.class_name = ? AND COALESCE(s.status, 'active') = 'active'
          ORDER BY s.division ASC, ${orderByRollNoExpr('s')} ASC, s.id ASC`,
         examId,
         exam.class_name
@@ -2354,12 +2360,12 @@ export function registerRoutes(app: express.Application) {
           let studentRow: { id: number; class_name: string } | undefined;
           if (m.student_id) {
             studentRow = await tx.get<{ id: number; class_name: string }>(
-              'SELECT id, class_name FROM students WHERE id = ?',
+              "SELECT id, class_name FROM students WHERE id = ? AND COALESCE(status, 'active') = 'active'",
               Number(m.student_id)
             );
           } else if (m.gr_no) {
             studentRow = await tx.get<{ id: number; class_name: string }>(
-              'SELECT id, class_name FROM students WHERE gr_no = ?',
+              "SELECT id, class_name FROM students WHERE gr_no = ? AND COALESCE(status, 'active') = 'active'",
               String(m.gr_no).trim()
             );
           }
@@ -2479,12 +2485,16 @@ export function registerRoutes(app: express.Application) {
     asyncHandler(async (req, res) => {
       const user = req.user!;
       const studentId = Number(req.params.studentId);
-      const student = await dbGet<{ id: number; full_name: string; gr_no: string; class_name: string }>(
+      const student = await dbGet<{ id: number; full_name: string; gr_no: string; class_name: string; status?: string }>(
         'SELECT * FROM students WHERE id = ?',
         studentId
       );
       if (!student) {
         res.status(404).json({ error: 'विद्यार्थी सापडला नाही.' });
+        return;
+      }
+      if ((student.status || 'active') !== 'active') {
+        res.status(400).json({ error: 'या विद्यार्थ्याला शाळा सोडण्याचा दाखला जारी केलेला आहे.' });
         return;
       }
       if (user.role === 'teacher') {
@@ -2499,6 +2509,184 @@ export function registerRoutes(app: express.Application) {
       const settings = await getSettingsObject();
       await logAudit(user, 'BONAFIDE', 'student', student.id, `${student.full_name} (${student.gr_no}) बोनाफाईड प्रमाणपत्र`);
       res.json({ student, settings });
+    })
+  );
+
+  // ==========================================
+  // 8B. SCHOOL LEAVING CERTIFICATES (ADMIN & HM ONLY)
+  // ==========================================
+  app.get(
+    '/api/leaving-certificates',
+    requireAuth,
+    requireRole('super_admin', 'principal'),
+    asyncHandler(async (req, res) => {
+      const search = String(req.query.search || '').trim();
+      let sql = 'SELECT * FROM leaving_certificates WHERE 1=1';
+      const params: unknown[] = [];
+      if (search) {
+        sql += ' AND (student_full_name LIKE ? OR gr_no LIKE ? OR lc_no LIKE ?)';
+        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+      }
+      sql += ' ORDER BY id DESC';
+      res.json(await dbAll(sql, ...params));
+    })
+  );
+
+  app.get(
+    '/api/leaving-certificates/student/:studentId',
+    requireAuth,
+    requireRole('super_admin', 'principal'),
+    asyncHandler(async (req, res) => {
+      const studentId = Number(req.params.studentId);
+      const student = await dbGet<{ id: number; gr_no: string; status?: string }>(
+        'SELECT * FROM students WHERE id = ?',
+        studentId
+      );
+      if (!student) {
+        res.status(404).json({ error: 'विद्यार्थी सापडला नाही.' });
+        return;
+      }
+      const settings = await getSettingsObject();
+      const existingLc = await dbGet('SELECT * FROM leaving_certificates WHERE student_id = ? ORDER BY id DESC LIMIT 1', studentId);
+      const totalIssued = Number((await dbGet<{ c: number }>('SELECT COUNT(*) as c FROM leaving_certificates'))?.c || 0);
+      const year = getTodayISTInfo().year;
+      const suggestedLcNo = `LC/${year}/${String(totalIssued + 1).padStart(3, '0')}`;
+      res.json({ student, settings, existingLc: existingLc || null, suggestedLcNo });
+    })
+  );
+
+  app.post(
+    '/api/leaving-certificates',
+    requireAuth,
+    requireRole('super_admin', 'principal'),
+    asyncHandler(async (req, res) => {
+      const body = req.body || {};
+      const studentId = Number(body.student_id);
+      const lcNo = String(body.lc_no || '').trim();
+      const leavingDate = normalizeDateForStorage(body.leaving_date) || todayDateStr();
+      const issueDate = normalizeDateForStorage(body.issue_date) || todayDateStr();
+      const reasonForLeaving = String(body.reason_for_leaving || '').trim();
+
+      if (!studentId || !lcNo || !reasonForLeaving) {
+        res.status(400).json({ error: 'विद्यार्थी, दाखला क्रमांक आणि शाळा सोडण्याचे कारण आवश्यक आहे.' });
+        return;
+      }
+
+      const student = await dbGet<{
+        id: number;
+        gr_no: string;
+        full_name: string;
+        parent_name: string;
+        dob: string;
+        class_name: string;
+        admission_date: string;
+        photo_url: string;
+        religion?: string;
+        caste?: string;
+        category?: string;
+        status?: string;
+      }>('SELECT * FROM students WHERE id = ?', studentId);
+
+      if (!student) {
+        res.status(404).json({ error: 'विद्यार्थी सापडला नाही.' });
+        return;
+      }
+      if ((student.status || 'active') !== 'active') {
+        res.status(409).json({ error: 'या विद्यार्थ्याचा शाळा सोडण्याचा दाखला आधीच जारी केलेला आहे.' });
+        return;
+      }
+
+      const dupLc = await dbGet<{ id: number }>('SELECT id FROM leaving_certificates WHERE lc_no = ?', lcNo);
+      if (dupLc) {
+        res.status(409).json({ error: `दाखला क्रमांक "${lcNo}" आधीच वापरलेला आहे. कृपया दुसरा क्रमांक द्या.` });
+        return;
+      }
+
+      const studentFullName = String(body.student_full_name || student.full_name).trim();
+      const nowStr = nowTimestampStr();
+      let newLcId = 0;
+
+      await dbTransaction(async (tx) => {
+        newLcId = await tx.insert(
+          `INSERT INTO leaving_certificates (
+            lc_no, student_id, gr_no, student_full_name, mother_name, father_or_parent_name,
+            student_uid, aadhar_no, nationality, mother_tongue, religion, caste, sub_caste, category,
+            birth_place, dob, dob_words, previous_school, admission_date, admission_class,
+            progress, conduct, leaving_date, studying_class, studying_since, reason_for_leaving,
+            remarks, issue_date, photo_url, issued_by, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          lcNo,
+          studentId,
+          String(body.gr_no || student.gr_no).trim(),
+          studentFullName,
+          String(body.mother_name || '').trim(),
+          String(body.father_or_parent_name || student.parent_name || '').trim(),
+          String(body.student_uid || '').trim(),
+          String(body.aadhar_no || '').trim(),
+          String(body.nationality || 'भारतीय').trim(),
+          String(body.mother_tongue || 'मराठी').trim(),
+          String(body.religion ?? student.religion ?? '').trim(),
+          String(body.caste ?? student.caste ?? '').trim(),
+          String(body.sub_caste || '').trim(),
+          String(body.category ?? student.category ?? '').trim(),
+          String(body.birth_place || '').trim(),
+          normalizeDateForStorage(body.dob || student.dob),
+          String(body.dob_words || '').trim(),
+          String(body.previous_school || '').trim(),
+          normalizeDateForStorage(body.admission_date || student.admission_date),
+          String(body.admission_class || '').trim(),
+          String(body.progress || 'समाधानकारक').trim(),
+          String(body.conduct || 'उत्तम').trim(),
+          leavingDate,
+          String(body.studying_class || student.class_name).trim(),
+          String(body.studying_since || '').trim(),
+          reasonForLeaving,
+          String(body.remarks || '').trim(),
+          issueDate,
+          String(body.photo_url || student.photo_url || '').trim(),
+          req.user!.full_name,
+          nowStr
+        );
+
+        await tx.run(
+          "UPDATE students SET status = 'left', left_date = ?, updated_at = ? WHERE id = ?",
+          leavingDate,
+          nowStr,
+          studentId
+        );
+
+        await tx.run(
+          "UPDATE users SET active = 0 WHERE ref_id = ? AND role IN ('parent', 'student')",
+          studentId
+        );
+      });
+
+      const certificate = await dbGet('SELECT * FROM leaving_certificates WHERE id = ?', newLcId);
+      const settings = await getSettingsObject();
+      await logAudit(
+        req.user,
+        'ISSUE_LC',
+        'leaving_certificate',
+        lcNo,
+        `${studentFullName} (GR: ${student.gr_no}) — शाळा सोडण्याचा दाखला जारी (दिनांक: ${leavingDate}) व हजेरीपटातून नाव कमी`
+      );
+      res.status(201).json({ certificate, settings });
+    })
+  );
+
+  app.get(
+    '/api/leaving-certificates/:id',
+    requireAuth,
+    requireRole('super_admin', 'principal'),
+    asyncHandler(async (req, res) => {
+      const id = Number(req.params.id);
+      const certificate = await dbGet('SELECT * FROM leaving_certificates WHERE id = ?', id);
+      if (!certificate) {
+        res.status(404).json({ error: 'शाळा सोडण्याचा दाखला सापडला नाही.' });
+        return;
+      }
+      const settings = await getSettingsObject();
+      res.json({ certificate, settings });
     })
   );
 
@@ -3125,6 +3313,7 @@ export function registerRoutes(app: express.Application) {
         'teachers',
         'timetables',
         'students',
+        'leaving_certificates',
         'attendance',
         'attendance_logs',
         'exams',
@@ -3222,8 +3411,8 @@ export function registerRoutes(app: express.Application) {
             await tx.run('DELETE FROM students');
             for (const r of t.students) {
               await tx.run(
-                `INSERT INTO students (id, gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, religion, caste, category, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO students (id, gr_no, roll_no, full_name, photo_url, dob, gender, blood_group, class_name, division, admission_date, parent_name, parent_mobile, address, academic_info, religion, caste, category, status, left_date, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 r.id,
                 r.gr_no,
                 r.roll_no || '',
@@ -3242,8 +3431,56 @@ export function registerRoutes(app: express.Application) {
                 r.religion || '',
                 r.caste || '',
                 r.category || '',
+                r.status || 'active',
+                r.left_date || '',
                 r.created_at || nowTimestampStr(),
                 r.updated_at || nowTimestampStr()
+              );
+            }
+          }
+          if (Array.isArray(t.leaving_certificates)) {
+            await tx.run('DELETE FROM leaving_certificates');
+            for (const r of t.leaving_certificates) {
+              await tx.run(
+                `INSERT INTO leaving_certificates (
+                  id, lc_no, student_id, gr_no, student_full_name, mother_name, father_or_parent_name,
+                  student_uid, aadhar_no, nationality, mother_tongue, religion, caste, sub_caste, category,
+                  birth_place, dob, dob_words, previous_school, admission_date, admission_class,
+                  progress, conduct, leaving_date, studying_class, studying_since, reason_for_leaving,
+                  remarks, issue_date, photo_url, issued_by, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                r.id,
+                r.lc_no,
+                r.student_id,
+                r.gr_no,
+                r.student_full_name,
+                r.mother_name || '',
+                r.father_or_parent_name || '',
+                r.student_uid || '',
+                r.aadhar_no || '',
+                r.nationality || 'भारतीय',
+                r.mother_tongue || 'मराठी',
+                r.religion || '',
+                r.caste || '',
+                r.sub_caste || '',
+                r.category || '',
+                r.birth_place || '',
+                r.dob || '',
+                r.dob_words || '',
+                r.previous_school || '',
+                r.admission_date || '',
+                r.admission_class || '',
+                r.progress || 'समाधानकारक',
+                r.conduct || 'उत्तम',
+                r.leaving_date || '',
+                r.studying_class || '',
+                r.studying_since || '',
+                r.reason_for_leaving || '',
+                r.remarks || '',
+                r.issue_date || '',
+                r.photo_url || '',
+                r.issued_by || '',
+                r.created_at || nowTimestampStr()
               );
             }
           }
@@ -3267,7 +3504,7 @@ export function registerRoutes(app: express.Application) {
               );
             }
           }
-          await syncPgSequences(tx, ['teachers', 'timetables', 'students', 'notices']);
+          await syncPgSequences(tx, ['teachers', 'timetables', 'students', 'leaving_certificates', 'notices']);
         });
         await logAudit(req.user, 'BACKUP_RESTORE', 'database', 'all', 'बॅकअपमधून डेटा पुनर्संचयित केला');
         res.json({ ok: true, message: 'डेटा यशस्वीरित्या पुनर्संचयित केला गेला.' });

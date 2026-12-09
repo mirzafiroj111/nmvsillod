@@ -4,6 +4,7 @@ import {
   Download,
   Edit2,
   FileSpreadsheet,
+  FileText,
   Plus,
   Printer,
   Search,
@@ -32,6 +33,7 @@ import { PrintReportShell } from '../PrintReportShell';
 interface StudentsModuleProps {
   role: UserRole;
   assignedClasses?: string[];
+  onOpenLeavingCertificate?: (studentId: number) => void;
 }
 
 const EMPTY_STUDENT = {
@@ -54,7 +56,7 @@ const EMPTY_STUDENT = {
   category: '',
 };
 
-export function StudentsModule({ role, assignedClasses = [] }: StudentsModuleProps) {
+export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertificate }: StudentsModuleProps) {
   const isTeacher = role === 'teacher';
   const canManageAll = role === 'super_admin' || role === 'principal';
   const canEditStudent = role === 'super_admin' || role === 'principal' || isTeacher;
@@ -702,6 +704,16 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                           >
                             <Award className="w-3.5 h-3.5" /> बोनाफाईड
                           </button>
+                          {canManageAll && onOpenLeavingCertificate && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenLeavingCertificate(s.id)}
+                              title="शाळा सोडण्याचे प्रमाणपत्र (LC) तयार करा"
+                              className="px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 text-blue-800 dark:text-blue-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <FileText className="w-3.5 h-3.5" /> दाखला (LC)
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {

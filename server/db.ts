@@ -323,6 +323,8 @@ export async function initDatabase(): Promise<void> {
       religion TEXT DEFAULT '',
       caste TEXT DEFAULT '',
       category TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'active',
+      left_date TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT ${tsDefault},
       updated_at TEXT NOT NULL DEFAULT ${tsDefault}
     );
@@ -536,6 +538,41 @@ export async function initDatabase(): Promise<void> {
       data_base64 TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT ${tsDefault}
     );
+
+    CREATE TABLE IF NOT EXISTS leaving_certificates (
+      id ${pk},
+      lc_no TEXT NOT NULL UNIQUE,
+      student_id INTEGER NOT NULL,
+      gr_no TEXT NOT NULL,
+      student_full_name TEXT NOT NULL,
+      mother_name TEXT DEFAULT '',
+      father_or_parent_name TEXT DEFAULT '',
+      student_uid TEXT DEFAULT '',
+      aadhar_no TEXT DEFAULT '',
+      nationality TEXT NOT NULL DEFAULT 'भारतीय',
+      mother_tongue TEXT NOT NULL DEFAULT 'मराठी',
+      religion TEXT DEFAULT '',
+      caste TEXT DEFAULT '',
+      sub_caste TEXT DEFAULT '',
+      category TEXT DEFAULT '',
+      birth_place TEXT DEFAULT '',
+      dob TEXT DEFAULT '',
+      dob_words TEXT DEFAULT '',
+      previous_school TEXT DEFAULT '',
+      admission_date TEXT DEFAULT '',
+      admission_class TEXT DEFAULT '',
+      progress TEXT NOT NULL DEFAULT 'समाधानकारक',
+      conduct TEXT NOT NULL DEFAULT 'उत्तम',
+      leaving_date TEXT NOT NULL,
+      studying_class TEXT NOT NULL DEFAULT '',
+      studying_since TEXT DEFAULT '',
+      reason_for_leaving TEXT NOT NULL DEFAULT 'पुढील शिक्षणासाठी',
+      remarks TEXT DEFAULT '',
+      issue_date TEXT NOT NULL,
+      photo_url TEXT DEFAULT '',
+      issued_by TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT ${tsDefault}
+    );
   `;
 
   if (isPostgres && pgPool) {
@@ -544,6 +581,8 @@ export async function initDatabase(): Promise<void> {
     await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS religion TEXT DEFAULT '';");
     await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS caste TEXT DEFAULT '';");
     await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS category TEXT DEFAULT '';");
+    await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active';");
+    await pgPool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS left_date TEXT DEFAULT '';");
   } else if (sqliteDb) {
     sqliteDb.exec(schemaSql);
     const teacherCols = sqliteDb.prepare('PRAGMA table_info(teachers)').all() as Array<{ name: string }>;
@@ -559,6 +598,12 @@ export async function initDatabase(): Promise<void> {
     }
     if (!studentCols.some((c) => c.name === 'category')) {
       sqliteDb.exec("ALTER TABLE students ADD COLUMN category TEXT DEFAULT ''");
+    }
+    if (!studentCols.some((c) => c.name === 'status')) {
+      sqliteDb.exec("ALTER TABLE students ADD COLUMN status TEXT NOT NULL DEFAULT 'active'");
+    }
+    if (!studentCols.some((c) => c.name === 'left_date')) {
+      sqliteDb.exec("ALTER TABLE students ADD COLUMN left_date TEXT DEFAULT ''");
     }
   }
 
