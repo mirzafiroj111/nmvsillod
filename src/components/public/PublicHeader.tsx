@@ -56,6 +56,7 @@ export type PublicPageId =
   | 'admissions'
   | 'websites'
   | 'orders'
+  | 'birthdays'
   | 'contact';
 
 interface PublicHeaderProps {
@@ -100,6 +101,7 @@ export function PublicHeader({
     { id: 'admissions', label: 'प्रवेश प्रक्रिया' },
     { id: 'websites', label: 'उपयुक्त वेबसाईट' },
     { id: 'orders', label: 'शासन निर्णय (GR)' },
+    { id: 'birthdays', label: 'आजचे वाढदिवस' },
     { id: 'contact', label: 'संपर्क' },
   ];
 

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiFetch } from '../utils/api';
+import { getTodayISTParts } from '../utils/date';
 import { SchoolCrest } from './SchoolCrest';
 
 interface PrintReportShellProps {
@@ -30,11 +31,7 @@ export function PrintReportShell({
 
   const s = propSettings || loadedSettings;
 
-  const todayStr = new Date().toLocaleDateString('mr-IN', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
+  const todayStr = getTodayISTParts().formatted;
 
   return (
     <div className="bg-white text-slate-900 p-4 sm:p-8 rounded-xl border border-slate-200 print:border-0 print:p-0 print:rounded-none">

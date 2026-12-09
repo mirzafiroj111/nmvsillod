@@ -1,20 +1,27 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  Cake,
   CheckCircle,
   Cloud,
   Copy,
   Database,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
+  Gift,
   Globe,
+  Home,
   MessageSquare,
   Plus,
   Printer,
   ScrollText,
   Settings,
   Share2,
+  Sparkles,
   Trash2,
   Upload,
+  User,
 } from 'lucide-react';
 import {
   GALLERY_CATEGORIES,
@@ -26,7 +33,14 @@ import {
   type UserRole,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, getTodayISTParts } from '../../utils/date';
 import { getGoogleDriveDirectUrl } from '../../utils/drive';
+import {
+  GREETING_BANNER_THEMES,
+  parseGreetingBanners,
+  type GreetingBanner,
+  type GreetingBannerTheme,
+} from '../public/views/BirthdaysView';
 import { parseGovOrders, type GovernmentOrder } from '../public/views/GovtOrdersView';
 import { parseUsefulWebsites, toSafeHttpUrl, type UsefulWebsite } from '../public/views/WebsitesView';
 import { PrintReportShell } from '../PrintReportShell';
@@ -64,7 +78,7 @@ export function CommunicationAdminModule({
   assignedClasses = [],
   onSettingsSaved,
 }: {
-  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'websites' | 'orders' | 'settings' | 'backup';
+  initialSection: 'notices' | 'whatsapp' | 'gallery' | 'admissions' | 'websites' | 'orders' | 'greetings' | 'settings' | 'backup';
   role: UserRole;
   assignedClasses?: string[];
   onSettingsSaved?: () => void;
@@ -155,11 +169,39 @@ export function CommunicationAdminModule({
   const [grForm, setGrForm] = useState({
     title: '',
     department: 'शालेय शिक्षण व क्रीडा विभाग',
-    order_date: new Date().toISOString().slice(0, 10),
+    order_date: getTodayISTParts().iso,
     url: '',
     description: '',
   });
   const [savingOrders, setSavingOrders] = useState(false);
+
+  // Greeting Banners & Today's Birthdays
+  const [bForm, setBForm] = useState<{
+    person_name: string;
+    designation: string;
+    occasion: string;
+    message: string;
+    photo_url: string;
+    banner_date: string;
+    theme: GreetingBannerTheme;
+    show_on_home: boolean;
+    is_active: boolean;
+  }>({
+    person_name: '',
+    designation: '',
+    occasion: 'वाढदिवसाच्या हार्दिक शुभेच्छा',
+    message: '',
+    photo_url: '',
+    banner_date: getTodayISTParts().iso,
+    theme: 'saffron',
+    show_on_home: true,
+    is_active: true,
+  });
+  const [savingBanners, setSavingBanners] = useState(false);
+  const [todayBirthdays, setTodayBirthdays] = useState<{
+    today: string;
+    students: Array<{ id: number; full_name: string; class_name: string; division: string; photo_url: string; dob: string }>;
+  }>({ today: getTodayISTParts().formatted, students: [] });
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
@@ -176,9 +218,17 @@ export function CommunicationAdminModule({
       setGallery(await apiFetch<GalleryItem[]>('/api/gallery'));
     } else if (section === 'admissions' && isAdmin) {
       setAdmissions(await apiFetch<Admission[]>('/api/admissions'));
-    } else if ((section === 'settings' || section === 'websites' || section === 'orders') && isSuperAdmin) {
+    } else if ((section === 'settings' || section === 'websites' || section === 'orders' || section === 'greetings') && isSuperAdmin) {
       const home = await apiFetch<{ settings: Record<string, string> }>('/api/public/home');
       setSettings(home.settings);
+      if (section === 'greetings') {
+        apiFetch<{
+          today: string;
+          students: Array<{ id: number; full_name: string; class_name: string; division: string; photo_url: string; dob: string }>;
+        }>('/api/public/birthdays')
+          .then(setTodayBirthdays)
+          .catch(() => {});
+      }
     } else if (section === 'backup' && isSuperAdmin) {
       setAuditLogs(await apiFetch<AuditRow[]>('/api/audit-logs'));
     }
@@ -200,31 +250,49 @@ export function CommunicationAdminModule({
     }
   }
 
+  async function persistSettingPatch(patch: Record<string, string>, successMessage: string) {
+    setError('');
+    setMsg('');
+    setSettings((p) => ({ ...p, ...patch }));
+    try {
+      const updated = await apiFetch<Record<string, string>>('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify(patch),
+      });
+      setSettings((p) => ({ ...updated, ...p, ...patch }));
+      onSettingsSaved?.();
+      setMsg(successMessage);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'बदल जतन करताना त्रुटी आली.');
+    }
+  }
+
   function buildWhatsAppMessage(): string {
     const schoolHeader = '*नॅशनल मराठी विद्यालय, सिल्लोड*\n';
     const schoolUrl = window.location.origin;
+    const waDateDisplay = formatDateDDMMYYYY(waDate);
     let baseMsg = '';
     switch (waTemplate) {
       case 'absent':
-        baseMsg = `${schoolHeader}प्रिय पालक,\nआपला पाल्य *${waStudent || '[विद्यार्थ्याचे नाव]'}* (${waClass}) आज दिनांक ${waDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
+        baseMsg = `${schoolHeader}प्रिय पालक,\nआपला पाल्य *${waStudent || '[विद्यार्थ्याचे नाव]'}* (${waClass}) आज दिनांक ${waDateDisplay} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
         break;
       case 'exam':
-        baseMsg = `${schoolHeader}📢 *परीक्षा सूचना*\n${waClass} मधील सर्व विद्यार्थ्यांना कळविण्यात येते की, आगामी परीक्षा दिनांक ${waDate} पासून सुरू होत आहे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📢 *परीक्षा सूचना*\n${waClass} मधील सर्व विद्यार्थ्यांना कळविण्यात येते की, आगामी परीक्षा दिनांक ${waDateDisplay} पासून सुरू होत आहे. ${waCustomNote}`;
         break;
       case 'result':
-        baseMsg = `${schoolHeader}📊 *निकाल सूचना*\n${waClass} चा परीक्षा निकाल दिनांक ${waDate} रोजी जाहीर करण्यात आला आहे. पालक पोर्टलवर जाऊन गुणपत्रक पहावे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📊 *निकाल सूचना*\n${waClass} चा परीक्षा निकाल दिनांक ${waDateDisplay} रोजी जाहीर करण्यात आला आहे. पालक पोर्टलवर जाऊन गुणपत्रक पहावे. ${waCustomNote}`;
         break;
       case 'meeting':
-        baseMsg = `${schoolHeader}🤝 *पालक-शिक्षक सभा*\nदिनांक ${waDate} रोजी सकाळी ११:०० वाजता ${waClass} ची पालक सभा आयोजित केली आहे. सर्व पालकांनी उपस्थित राहावे.`;
+        baseMsg = `${schoolHeader}🤝 *पालक-शिक्षक सभा*\nदिनांक ${waDateDisplay} रोजी सकाळी ११:०० वाजता ${waClass} ची पालक सभा आयोजित केली आहे. सर्व पालकांनी उपस्थित राहावे.`;
         break;
       case 'holiday':
-        baseMsg = `${schoolHeader}📅 *सुट्टीची सूचना*\nदिनांक ${waDate} रोजी शाळेस सुट्टी राहील. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}📅 *सुट्टीची सूचना*\nदिनांक ${waDateDisplay} रोजी शाळेस सुट्टी राहील. ${waCustomNote}`;
         break;
       case 'homework':
-        baseMsg = `${schoolHeader}📚 *गृहपाठ सूचना*\n${waClass} साठी आजचा गृहपाठ: ${waCustomNote || '[गृहपाठ तपशील]'}. दिनांक: ${waDate}.`;
+        baseMsg = `${schoolHeader}📚 *गृहपाठ सूचना*\n${waClass} साठी आजचा गृहपाठ: ${waCustomNote || '[गृहपाठ तपशील]'}. दिनांक: ${waDateDisplay}.`;
         break;
       case 'event':
-        baseMsg = `${schoolHeader}🎉 *शाळेतील कार्यक्रम*\nदिनांक ${waDate} रोजी शाळेत विशेष कार्यक्रम आयोजित केला आहे. ${waCustomNote}`;
+        baseMsg = `${schoolHeader}🎉 *शाळेतील कार्यक्रम*\nदिनांक ${waDateDisplay} रोजी शाळेत विशेष कार्यक्रम आयोजित केला आहे. ${waCustomNote}`;
         break;
       default:
         baseMsg = `${schoolHeader}📌 *महत्त्वाची घोषणा*\n${waCustomNote}`;
@@ -270,7 +338,7 @@ export function CommunicationAdminModule({
           </button>
           <button type="button" onClick={() => setPrintNotice(null)} className="px-4 py-2 rounded-xl border text-xs cursor-pointer">मागे जा</button>
         </div>
-        <PrintReportShell title="अधिकृत शाळा सूचना पत्र" subtitle={`दिनांक: ${printNotice.notice_date}`}>
+        <PrintReportShell title="अधिकृत शाळा सूचना पत्र" subtitle={`दिनांक: ${formatDateDDMMYYYY(printNotice.notice_date)}`}>
           <div className="py-4 space-y-4">
             <h3 className="text-lg font-bold text-center underline">{printNotice.title}</h3>
             <p className="text-xs text-slate-500 text-center">संबंधित वर्ग: {printNotice.target_class}</p>
@@ -351,7 +419,7 @@ export function CommunicationAdminModule({
             {notices.map((n) => (
               <div key={n.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap justify-between items-start gap-3">
                 <div>
-                  <p className="text-xs text-slate-500">{n.notice_date} · {n.target_class} {n.is_important ? '· महत्त्वाची' : ''}</p>
+                  <p className="text-xs text-slate-500 font-mono-num">{formatDateDDMMYYYY(n.notice_date)} · {n.target_class} {n.is_important ? '· महत्त्वाची' : ''}</p>
                   <h4 className="font-bold text-sm mt-1">{n.title}</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{n.content}</p>
                 </div>
@@ -927,7 +995,7 @@ export function CommunicationAdminModule({
                         <span className="px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 text-[10px] font-bold">
                           {order.department || 'शालेय शिक्षण विभाग'}
                         </span>
-                        {order.order_date && <span className="text-xs text-slate-500 font-mono-num">{order.order_date}</span>}
+                        {order.order_date && <span className="text-xs text-slate-500 font-mono-num">{formatDateDDMMYYYY(order.order_date)}</span>}
                       </div>
                       <h4 className="font-bold text-sm text-slate-900 dark:text-white">{order.title}</h4>
                       {order.description && <p className="text-xs text-slate-600 dark:text-slate-300">{order.description}</p>}
@@ -973,6 +1041,378 @@ export function CommunicationAdminModule({
                   </div>
                 );
               })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* GREETING BANNERS & TODAY BIRTHDAYS MANAGEMENT */}
+      {section === 'greetings' && isSuperAdmin && (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <Gift className="w-5 h-5 text-orange-600" /> वाढदिवस व विशेष शुभेच्छा बॅनर व्यवस्थापन
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              एखाद्या व्यक्तीला वाढदिवस, सत्कार, निरोप किंवा विशेष प्रसंगानिमित्त शुभेच्छा द्यायच्या असल्यास येथून शुभेच्छा बॅनर तयार करा आणि प्रदर्शित करा.
+            </p>
+          </div>
+
+          <form
+            onSubmit={async (e: FormEvent) => {
+              e.preventDefault();
+              setError('');
+              setMsg('');
+              setSavingBanners(true);
+              try {
+                const current = parseGreetingBanners(settings.greeting_banners);
+                const newBanner: GreetingBanner = {
+                  id: `banner_${Date.now()}`,
+                  person_name: bForm.person_name.trim(),
+                  designation: bForm.designation.trim(),
+                  occasion: bForm.occasion.trim() || 'वाढदिवसाच्या हार्दिक शुभेच्छा',
+                  message: bForm.message.trim(),
+                  photo_url: bForm.photo_url.trim(),
+                  banner_date: bForm.banner_date,
+                  theme: bForm.theme,
+                  show_on_home: bForm.show_on_home,
+                  is_active: bForm.is_active,
+                };
+                const next = [newBanner, ...current];
+                const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                  method: 'PUT',
+                  body: JSON.stringify({ greeting_banners: JSON.stringify(next) }),
+                });
+                setSettings(updated);
+                onSettingsSaved?.();
+                setBForm({
+                  person_name: '',
+                  designation: '',
+                  occasion: 'वाढदिवसाच्या हार्दिक शुभेच्छा',
+                  message: '',
+                  photo_url: '',
+                  banner_date: getTodayISTParts().iso,
+                  theme: 'saffron',
+                  show_on_home: true,
+                  is_active: true,
+                });
+                setMsg('नवीन शुभेच्छा बॅनर यशस्वीरित्या प्रसिद्ध केला!');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'शुभेच्छा बॅनर जतन करताना त्रुटी आली.');
+              } finally {
+                setSavingBanners(false);
+              }
+            }}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
+          >
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">शुभेच्छा द्यावयाच्या व्यक्तीचे नाव *</label>
+                <input
+                  required
+                  placeholder="उदा. मा. श्री. ..."
+                  value={bForm.person_name}
+                  onChange={(e) => setBForm({ ...bForm, person_name: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">पद / ओळख (ऐच्छिक)</label>
+                <input
+                  placeholder="उदा. अध्यक्ष / मुख्याध्यापक / माजी विद्यार्थी / पालक"
+                  value={bForm.designation}
+                  onChange={(e) => setBForm({ ...bForm, designation: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">प्रसंग / विषय *</label>
+                <input
+                  required
+                  list="greeting-occasions"
+                  placeholder="उदा. वाढदिवसाच्या हार्दिक शुभेच्छा"
+                  value={bForm.occasion}
+                  onChange={(e) => setBForm({ ...bForm, occasion: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+                <datalist id="greeting-occasions">
+                  <option value="वाढदिवसाच्या हार्दिक शुभेच्छा" />
+                  <option value="हार्दिक अभिनंदन व सत्कार" />
+                  <option value="विशेष गौरवान्वित सन्मान" />
+                  <option value="सेवानिवृत्ती व निरोप शुभेच्छा" />
+                  <option value="सण व उत्सव शुभेच्छा" />
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">दिनांक</label>
+                <input
+                  type="date"
+                  value={bForm.banner_date}
+                  onChange={(e) => setBForm({ ...bForm, banner_date: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">बॅनर रंग थीम</label>
+                <select
+                  value={bForm.theme}
+                  onChange={(e) => setBForm({ ...bForm, theme: e.target.value as GreetingBannerTheme })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                >
+                  {Object.entries(GREETING_BANNER_THEMES).map(([key, val]) => (
+                    <option key={key} value={key}>
+                      {val.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col justify-end gap-1.5">
+                <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={bForm.show_on_home}
+                    onChange={(e) => setBForm({ ...bForm, show_on_home: e.target.checked })}
+                  />
+                  मुखपृष्ठावर (Home Page) सुद्धा दाखवा
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={bForm.is_active}
+                    onChange={(e) => setBForm({ ...bForm, is_active: e.target.checked })}
+                  />
+                  तत्काळ प्रकाशित करा (सक्रिय ठेवा)
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">शुभेच्छा संदेश</label>
+              <textarea
+                rows={2}
+                placeholder="मनःपूर्वक शुभेच्छा संदेश लिहा..."
+                value={bForm.message}
+                onChange={(e) => setBForm({ ...bForm, message: e.target.value })}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              />
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-4">
+              <div className="w-16 h-20 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 p-0.5">
+                {bForm.photo_url ? (
+                  <img
+                    src={getGoogleDriveDirectUrl(bForm.photo_url)}
+                    alt="Preview"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <User className="w-6 h-6 text-slate-400" />
+                )}
+              </div>
+              <div className="flex-1 min-w-[200px] space-y-1.5">
+                <label className="block text-xs font-semibold">व्यक्तीचा फोटो अपलोड करा (PNG / JPG) किंवा लिंक पेस्ट करा</label>
+                <div className="flex flex-wrap gap-2 items-center">
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) uploadFile(f, (url) => setBForm((p) => ({ ...p, photo_url: url })));
+                    }}
+                    className="text-xs"
+                  />
+                  <input
+                    placeholder="किंवा फोटो / Google Drive URL पेस्ट करा"
+                    value={bForm.photo_url}
+                    onChange={(e) => setBForm({ ...bForm, photo_url: e.target.value })}
+                    className="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingBanners}
+                className="px-5 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Sparkles className="w-4 h-4" /> शुभेच्छा बॅनर जोडा व प्रदर्शित करा
+              </button>
+            </div>
+          </form>
+
+          {/* Existing Greeting Banners List */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              प्रकाशित व जतन केलेले शुभेच्छा बॅनर्स ({parseGreetingBanners(settings.greeting_banners).length})
+            </h3>
+            {parseGreetingBanners(settings.greeting_banners).length === 0 ? (
+              <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+                सध्या कोणताही शुभेच्छा बॅनर तयार केलेला नाही. वरील फॉर्ममधून नवीन शुभेच्छा बॅनर तयार करा.
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-4">
+                {parseGreetingBanners(settings.greeting_banners).map((b, idx) => {
+                  const saveUpdatedBanners = async (next: GreetingBanner[], successText: string) => {
+                    setError('');
+                    setMsg('');
+                    setSavingBanners(true);
+                    try {
+                      const updated = await apiFetch<Record<string, string>>('/api/settings', {
+                        method: 'PUT',
+                        body: JSON.stringify({ greeting_banners: JSON.stringify(next) }),
+                      });
+                      setSettings(updated);
+                      onSettingsSaved?.();
+                      setMsg(successText);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'बदल जतन करताना त्रुटी आली.');
+                    } finally {
+                      setSavingBanners(false);
+                    }
+                  };
+
+                  return (
+                    <div
+                      key={b.id || idx}
+                      className={`p-4 rounded-2xl border bg-white dark:bg-slate-900 flex flex-col justify-between gap-3 ${
+                        b.is_active ? 'border-orange-300 dark:border-orange-800' : 'border-slate-200 dark:border-slate-800 opacity-75'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-16 h-20 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 overflow-hidden flex items-end justify-center shrink-0 p-0.5">
+                          {b.photo_url ? (
+                            <img
+                              src={getGoogleDriveDirectUrl(b.photo_url)}
+                              alt={b.person_name}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-contain object-bottom"
+                            />
+                          ) : (
+                            <User className="w-7 h-7 text-slate-400 self-center" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-[10px] font-bold">
+                              {b.occasion}
+                            </span>
+                            {b.banner_date && (
+                              <span className="text-[11px] text-slate-500 font-mono-num">
+                                {formatDateDDMMYYYY(b.banner_date)}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="font-bold text-sm text-slate-900 dark:text-white">{b.person_name}</h4>
+                          {b.designation && <p className="text-xs text-slate-500">{b.designation}</p>}
+                          {b.message && <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{b.message}</p>}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={savingBanners}
+                            onClick={() => {
+                              const current = parseGreetingBanners(settings.greeting_banners);
+                              const next = current.map((item, i) => (i === idx ? { ...item, is_active: !item.is_active } : item));
+                              saveUpdatedBanners(next, b.is_active ? 'बॅनर लपविला.' : 'बॅनर प्रदर्शित केला.');
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                              b.is_active ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {b.is_active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                            {b.is_active ? 'सक्रिय' : 'बंद'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingBanners}
+                            onClick={() => {
+                              const current = parseGreetingBanners(settings.greeting_banners);
+                              const next = current.map((item, i) =>
+                                i === idx ? { ...item, show_on_home: !item.show_on_home } : item
+                              );
+                              saveUpdatedBanners(
+                                next,
+                                b.show_on_home ? 'मुखपृष्ठावरून काढले.' : 'मुखपृष्ठावर पिन केले.'
+                              );
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                              b.show_on_home ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            <Home className="w-3.5 h-3.5" /> {b.show_on_home ? 'मुखपृष्ठावर चालू' : 'फक्त वाढदिवस पेजवर'}
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={savingBanners}
+                          onClick={() => {
+                            const current = parseGreetingBanners(settings.greeting_banners);
+                            const next = current.filter((_, i) => i !== idx);
+                            saveUpdatedBanners(next, 'शुभेच्छा बॅनर काढून टाकला.');
+                          }}
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                          title="बॅनर काढा"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Preview of Today's Birthday Students */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold flex items-center gap-2">
+                <Cake className="w-4 h-4 text-orange-600" />
+                आजचे वाढदिवस - विद्यार्थी ({formatDateDDMMYYYY(todayBirthdays.today)})
+              </h3>
+              <span className="text-xs font-semibold text-orange-600">
+                एकूण: {todayBirthdays.students.length} विद्यार्थी
+              </span>
+            </div>
+            {todayBirthdays.students.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                आजच्या तारखेला ({formatDateDDMMYYYY(todayBirthdays.today)}) कोणत्याही नोंदणीकृत/अपलोड केलेल्या विद्यार्थ्याचा वाढदिवस नाही.
+              </p>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {todayBirthdays.students.map((st) => (
+                  <div key={st.id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-orange-50 overflow-hidden flex items-center justify-center shrink-0">
+                      {st.photo_url ? (
+                        <img
+                          src={getGoogleDriveDirectUrl(st.photo_url)}
+                          alt={st.full_name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-6 h-6 text-orange-500" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate">{st.full_name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {st.class_name} - {st.division || 'अ'}
+                      </p>
+                      <p className="text-[11px] text-orange-600 font-mono-num">
+                        जन्मतारीख: {formatDateDDMMYYYY(st.dob)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -1060,12 +1500,20 @@ export function CommunicationAdminModule({
                       accept=".jpg,.jpeg,.png,.webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, school_logo: url })));
+                        if (f) {
+                          uploadFile(f, (url) =>
+                            persistSettingPatch({ school_logo: url }, 'शाळेचा लोगो अपलोड करून कायमचा जतन केला!')
+                          );
+                        }
                       }}
                       className="w-full text-xs"
                     />
                     {settings.school_logo && (
-                      <button type="button" onClick={() => setSettings((p) => ({ ...p, school_logo: '' }))} className="text-[11px] text-red-600 hover:underline cursor-pointer">
+                      <button
+                        type="button"
+                        onClick={() => persistSettingPatch({ school_logo: '' }, 'डीफॉल्ट लोगो कायमचा सेट केला.')}
+                        className="text-[11px] text-red-600 hover:underline cursor-pointer"
+                      >
                         डीफॉल्ट लोगो वापरा
                       </button>
                     )}
@@ -1087,7 +1535,11 @@ export function CommunicationAdminModule({
                       accept=".jpg,.jpeg,.png,.webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, hero_image: url })));
+                        if (f) {
+                          uploadFile(f, (url) =>
+                            persistSettingPatch({ hero_image: url }, 'शाळेच्या इमारतीचा फोटो अपलोड करून कायमचा जतन केला!')
+                          );
+                        }
                       }}
                       className="w-full text-xs"
                     />
@@ -1127,7 +1579,11 @@ export function CommunicationAdminModule({
                       accept=".jpg,.jpeg,.png,.webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, principal_image: url })));
+                        if (f) {
+                          uploadFile(f, (url) =>
+                            persistSettingPatch({ principal_image: url }, 'मुख्याध्यापकांचा फोटो अपलोड करून कायमचा जतन केला!')
+                          );
+                        }
                       }}
                       className="w-full text-xs"
                     />
@@ -1195,7 +1651,11 @@ export function CommunicationAdminModule({
                       accept=".png,.jpg,.jpeg,.webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, president_image: url })));
+                        if (f) {
+                          uploadFile(f, (url) =>
+                            persistSettingPatch({ president_image: url }, 'अध्यक्षांचा फोटो अपलोड करून कायमचा जतन केला!')
+                          );
+                        }
                       }}
                       className="w-full text-xs"
                     />
@@ -1209,7 +1669,7 @@ export function CommunicationAdminModule({
                       {settings.president_image && (
                         <button
                           type="button"
-                          onClick={() => setSettings((p) => ({ ...p, president_image: '' }))}
+                          onClick={() => persistSettingPatch({ president_image: '' }, 'अध्यक्षांचा फोटो काढला व जतन केले.')}
                           className="px-2.5 py-1 text-[11px] text-red-600 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
                         >
                           काढा
@@ -1263,7 +1723,11 @@ export function CommunicationAdminModule({
                       accept=".png,.jpg,.jpeg,.webp"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadFile(f, (url) => setSettings((p) => ({ ...p, secretary_image: url })));
+                        if (f) {
+                          uploadFile(f, (url) =>
+                            persistSettingPatch({ secretary_image: url }, 'सचिवांचा फोटो अपलोड करून कायमचा जतन केला!')
+                          );
+                        }
                       }}
                       className="w-full text-xs"
                     />
@@ -1277,7 +1741,7 @@ export function CommunicationAdminModule({
                       {settings.secretary_image && (
                         <button
                           type="button"
-                          onClick={() => setSettings((p) => ({ ...p, secretary_image: '' }))}
+                          onClick={() => persistSettingPatch({ secretary_image: '' }, 'सचिवांचा फोटो काढला व जतन केले.')}
                           className="px-2.5 py-1 text-[11px] text-red-600 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
                         >
                           काढा
@@ -1300,20 +1764,34 @@ export function CommunicationAdminModule({
                     येथून संस्थेच्या कार्यकारणी सदस्यांचे नाव, पद (उदा. उपाध्यक्ष, कोषाध्यक्ष, सदस्य) व PNG/JPG फोटो जोडा किंवा बदला.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const list = parseCommittee(settings.sanstha_committee);
-                    const next: SansthaMember[] = [
-                      ...list,
-                      { id: `member_${Date.now()}`, name: '', designation: 'सदस्य', photo_url: '' },
-                    ];
-                    setSettings({ ...settings, sanstha_committee: JSON.stringify(next) });
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" /> नवीन कार्यकारणी सदस्य जोडा
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const list = parseCommittee(settings.sanstha_committee);
+                      const next: SansthaMember[] = [
+                        ...list,
+                        { id: `member_${Date.now()}`, name: '', designation: 'सदस्य', photo_url: '' },
+                      ];
+                      setSettings({ ...settings, sanstha_committee: JSON.stringify(next) });
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /> नवीन कार्यकारणी सदस्य जोडा
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      persistSettingPatch(
+                        { sanstha_committee: settings.sanstha_committee || '[]' },
+                        'कार्यकारणी मंडळाची माहिती कायमची जतन केली!'
+                      )
+                    }
+                    className="px-3.5 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckCircle className="w-4 h-4" /> कार्यकारणी जतन करा
+                  </button>
+                </div>
               </div>
 
               {parseCommittee(settings.sanstha_committee).length === 0 ? (
@@ -1323,15 +1801,20 @@ export function CommunicationAdminModule({
               ) : (
                 <div className="grid md:grid-cols-2 gap-4">
                   {parseCommittee(settings.sanstha_committee).map((member, idx) => {
-                    const updateMember = (patch: Partial<SansthaMember>) => {
+                    const updateMember = (patch: Partial<SansthaMember>, autoSave = false) => {
                       const list = parseCommittee(settings.sanstha_committee);
                       const updated = list.map((m, i) => (i === idx ? { ...m, ...patch } : m));
-                      setSettings((p) => ({ ...p, sanstha_committee: JSON.stringify(updated) }));
+                      const nextJson = JSON.stringify(updated);
+                      if (autoSave) {
+                        persistSettingPatch({ sanstha_committee: nextJson }, 'कार्यकारणी सदस्याचा फोटो अपलोड करून कायमचा जतन केला!');
+                      } else {
+                        setSettings((p) => ({ ...p, sanstha_committee: nextJson }));
+                      }
                     };
                     const removeMember = () => {
                       const list = parseCommittee(settings.sanstha_committee);
                       const filtered = list.filter((_, i) => i !== idx);
-                      setSettings((p) => ({ ...p, sanstha_committee: JSON.stringify(filtered) }));
+                      persistSettingPatch({ sanstha_committee: JSON.stringify(filtered) }, 'कार्यकारणी सदस्य काढला व जतन केले.');
                     };
                     return (
                       <div key={member.id || idx} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
@@ -1386,7 +1869,7 @@ export function CommunicationAdminModule({
                             accept=".png,.jpg,.jpeg,.webp"
                             onChange={(e) => {
                               const f = e.target.files?.[0];
-                              if (f) uploadFile(f, (url) => updateMember({ photo_url: url }));
+                              if (f) uploadFile(f, (url) => updateMember({ photo_url: url }, true));
                             }}
                             className="w-full text-xs"
                           />
@@ -1403,7 +1886,7 @@ export function CommunicationAdminModule({
                 </div>
               )}
               <p className="text-[11px] text-slate-500">
-                टीप: बदल केल्यानंतर खालील &quot;वेबसाईटचे सर्व बदल जतन करा&quot; बटणावर क्लिक करणे आवश्यक आहे.
+                टीप: फोटो अपलोड करताच आपोआप जतन होतो. नावे किंवा मजकूर बदलल्यास &quot;कार्यकारणी जतन करा&quot; किंवा खालील &quot;वेबसाईटचे सर्व बदल जतन करा&quot; बटणावर क्लिक करा.
               </p>
             </div>
 
@@ -1557,7 +2040,7 @@ export function CommunicationAdminModule({
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {auditLogs.map((l) => (
                   <tr key={l.id}>
-                    <td className="p-3 tabular-nums">{l.created_at}</td>
+                    <td className="p-3 tabular-nums font-mono-num">{formatDateTimeDDMMYYYY(l.created_at)}</td>
                     <td className="p-3 font-semibold">{l.username}</td>
                     <td className="p-3">{l.role}</td>
                     <td className="p-3 font-semibold text-blue-700">{l.action}</td>

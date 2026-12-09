@@ -10,6 +10,7 @@ import {
   Database,
   ExternalLink,
   FileSpreadsheet,
+  Gift,
   Globe,
   ScrollText,
   GraduationCap,
@@ -71,6 +72,7 @@ export function DashboardShell({
   const [assignedClasses, setAssignedClasses] = useState<string[]>([]);
   const [assignedSubjects, setAssignedSubjects] = useState<string[]>([]);
   const [timetableTeacherId, setTimetableTeacherId] = useState<number | null>(null);
+  const [ephemeralDbWarning, setEphemeralDbWarning] = useState(false);
 
   const refreshSettings = useCallback(() => {
     apiFetch<Record<string, string>>('/api/public/settings')
@@ -86,7 +88,17 @@ export function DashboardShell({
         setAssignedSubjects(Array.isArray(res.assignedSubjects) ? res.assignedSubjects : []);
       })
       .catch(() => {});
-  }, [refreshSettings]);
+    if (isSuperAdmin && typeof window !== 'undefined') {
+      const host = window.location.hostname;
+      if (host !== 'localhost' && host !== '127.0.0.1') {
+        apiFetch<{ isPostgres: boolean }>('/api/db/status')
+          .then((st) => {
+            if (!st.isPostgres) setEphemeralDbWarning(true);
+          })
+          .catch(() => {});
+      }
+    }
+  }, [refreshSettings, isSuperAdmin]);
 
   // Change password modal
   const [showPassModal, setShowPassModal] = useState(false);
@@ -143,6 +155,7 @@ export function DashboardShell({
           ? [
               { id: 'websites', label: 'उपयुक्त वेबसाईट लिंक', icon: ExternalLink },
               { id: 'orders', label: 'शासन निर्णय (GR)', icon: ScrollText },
+              { id: 'greetings', label: 'वाढदिवस व शुभेच्छा बॅनर', icon: Gift },
               { id: 'settings', label: 'वेबसाईट नियंत्रण (CMS)', icon: Settings },
               { id: 'backup', label: 'बॅकअप व इतिहास', icon: Database },
             ]
@@ -285,6 +298,26 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+          {ephemeralDbWarning && isSuperAdmin && (
+            <div className="mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3 no-print">
+              <div className="space-y-1">
+                <p className="font-bold">
+                  महत्त्वाची सूचना: क्लाउड डेटाबेस (DATABASE_URL) जोडलेले नाही!
+                </p>
+                <p>
+                  सध्या सर्व्हर टेम्पररी SQLite स्टोरेजवर चालू आहे. Render सारख्या मोफत सर्व्हरवर स्लीप/रिस्टार्ट झाल्यानंतर नवीन बदल व फोटो कायम राहण्यासाठी Render Environment मध्ये Supabase PostgreSQL ची <span className="font-mono font-semibold">DATABASE_URL</span> जोडा.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEphemeralDbWarning(false)}
+                className="p-1 text-amber-800 dark:text-amber-300 hover:bg-amber-200/50 rounded cursor-pointer shrink-0"
+                aria-label="सूचना बंद करा"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           {isParentOrStudent ? (
             <ParentStudentPortal user={user} activeTab={activeTab} />
           ) : (
@@ -339,6 +372,7 @@ export function DashboardShell({
                 activeTab === 'admissions' ||
                 activeTab === 'websites' ||
                 activeTab === 'orders' ||
+                activeTab === 'greetings' ||
                 activeTab === 'settings' ||
                 activeTab === 'backup') && (
                 <CommunicationAdminModule

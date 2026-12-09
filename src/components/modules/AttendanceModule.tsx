@@ -14,6 +14,7 @@ import {
   type UserRole,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY, getTodayISTParts } from '../../utils/date';
 import { exportToExcel } from '../../utils/excel';
 import { PrintReportShell } from '../PrintReportShell';
 
@@ -47,8 +48,8 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
   const availableClasses = isTeacher ? assignedClasses : SCHOOL_CLASSES;
 
   const [subTab, setSubTab] = useState<'daily' | 'monthly' | 'absent' | 'logs'>('daily');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [date, setDate] = useState(getTodayISTParts().iso);
+  const [month, setMonth] = useState(getTodayISTParts().iso.slice(0, 7));
   const [classFilter, setClassFilter] = useState(isTeacher ? assignedClasses[0] || '' : 'इयत्ता ५ वी');
   const [divFilter, setDivFilter] = useState('अ');
 
@@ -113,7 +114,9 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
   }
 
   function sendAbsentWhatsApp(r: AttendanceRow) {
-    const text = `नमस्कार ${r.parent_name},\nनॅशनल मराठी विद्यालय, सिल्लोड येथून सूचना: आपला पाल्य *${r.full_name}* (${r.class_name} - ${r.division}) आज दिनांक ${date} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.`;
+    const schoolUrl = window.location.origin;
+    const formattedDate = formatDateDDMMYYYY(date);
+    const text = `नमस्कार ${r.parent_name},\nनॅशनल मराठी विद्यालय, सिल्लोड येथून सूचना: आपला पाल्य *${r.full_name}* (${r.class_name} - ${r.division}) आज दिनांक ${formattedDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.\n\n🌐 शाळेची वेबसाईट: ${schoolUrl}`;
     const phone = (r.parent_mobile || '').replace(/\D/g, '');
     const waUrl = phone.length === 10 ? `https://wa.me/91${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -132,7 +135,7 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
         </div>
         <PrintReportShell
           title={subTab === 'monthly' ? 'मासिक हजेरी अहवाल' : 'दैनंदिन हजेरी रजिस्टर'}
-          subtitle={`${classFilter} (${divFilter}) · ${subTab === 'monthly' ? month : date}`}
+          subtitle={`${classFilter} (${divFilter}) · ${subTab === 'monthly' ? month : formatDateDDMMYYYY(date)}`}
         >
           {subTab === 'monthly' ? (
             <table className="w-full text-xs border border-slate-300">
@@ -436,7 +439,7 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {logs.map((l) => (
                 <tr key={l.id}>
-                  <td className="p-3 tabular-nums">{l.date}</td>
+                  <td className="p-3 tabular-nums font-mono-num">{formatDateDDMMYYYY(l.date)}</td>
                   <td className="p-3 font-semibold">{l.student_name}</td>
                   <td className="p-3">{l.old_status || 'प्रथम नोंद'}</td>
                   <td className="p-3 font-semibold text-blue-700">{l.new_status}</td>

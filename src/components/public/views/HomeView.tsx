@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Award, BookOpen, Calendar, ChevronLeft, ChevronRight, User, Users } from 'lucide-react';
+import { Award, BookOpen, Cake, Calendar, ChevronLeft, ChevronRight, Sparkles, User, Users } from 'lucide-react';
 import type { GalleryItem, Notice, Teacher } from '../../../types';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 import { getGoogleDriveDirectUrl } from '../../../utils/drive';
 import type { PublicPageId } from '../PublicHeader';
+import { GREETING_BANNER_THEMES, parseGreetingBanners } from './BirthdaysView';
 
 interface SansthaMember {
   id: string;
@@ -40,6 +42,9 @@ export function HomeView({
 }: HomeViewProps) {
   const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg';
   const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
+  const homeGreetingBanners = parseGreetingBanners(s.greeting_banners).filter(
+    (b) => b.is_active && b.show_on_home && b.person_name.trim()
+  );
 
   // Slideshow state for photo gallery / banner
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -168,6 +173,67 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {/* Pinned Greeting Banners (Admin Controlled) */}
+      {homeGreetingBanners.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" /> विशेष शुभेच्छा संदेश
+            </p>
+            <button
+              type="button"
+              onClick={() => onRouteChange('birthdays')}
+              className="text-xs font-bold text-orange-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Cake className="w-4 h-4" /> आजचे वाढदिवस व शुभेच्छा पहा <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-4">
+            {homeGreetingBanners.map((b) => {
+              const theme = GREETING_BANNER_THEMES[b.theme] || GREETING_BANNER_THEMES.saffron;
+              return (
+                <div
+                  key={b.id}
+                  className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${theme.gradient} text-white p-6 sm:p-8 shadow-xl border ${theme.border}`}
+                >
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6">
+                    <div className="w-28 h-32 sm:w-36 sm:h-40 rounded-2xl bg-white/15 border-2 border-white/40 overflow-hidden flex items-end justify-center shrink-0 p-1">
+                      {b.photo_url ? (
+                        <img
+                          src={getGoogleDriveDirectUrl(b.photo_url)}
+                          alt={b.person_name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-contain object-bottom drop-shadow-md"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-white/75">
+                          <User className="w-12 h-12" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 text-center sm:text-left space-y-2">
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span className={`px-3 py-0.5 rounded-full text-xs font-bold border ${theme.badge}`}>
+                          {b.occasion || 'हार्दिक शुभेच्छा'}
+                        </span>
+                        {b.banner_date && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-black/25 text-xs font-mono-num">
+                            दिनांक: {formatDateDDMMYYYY(b.banner_date)}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-2xl sm:text-3xl font-black font-khand">{b.person_name}</h3>
+                      {b.designation && <p className="text-xs sm:text-sm font-semibold text-white/90">{b.designation}</p>}
+                      {b.message && <p className="text-xs sm:text-sm text-white/95 leading-relaxed">{b.message}</p>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Sanstha Leadership: President & Secretary (PNG-ready Showcase) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
@@ -304,8 +370,8 @@ export function HomeView({
                 className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 cursor-pointer hover:border-orange-500 transition-all hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-orange-600 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" /> {n.notice_date}
+                  <span className="text-xs font-bold text-orange-600 flex items-center gap-1.5 font-mono-num">
+                    <Calendar className="w-3.5 h-3.5" /> {formatDateDDMMYYYY(n.notice_date)}
                   </span>
                   {n.is_important === 1 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-black uppercase">
@@ -355,7 +421,9 @@ export function HomeView({
               </span>
             </div>
             <div className="space-y-2">
-              <p className="text-xs text-orange-300 font-semibold">{slideItems[currentSlide]?.event_date || '२०२६'}</p>
+              <p className="text-xs text-orange-300 font-semibold font-mono-num">
+                {slideItems[currentSlide]?.event_date ? formatDateDDMMYYYY(slideItems[currentSlide].event_date) : '२०२६'}
+              </p>
               <h3 className="text-xl sm:text-3xl font-bold text-white drop-shadow-md">
                 {slideItems[currentSlide]?.title || 'नॅशनल मराठी विद्यालय, सिल्लोड'}
               </h3>

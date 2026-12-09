@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser, Teacher, TimetableEntry } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateTimeDDMMYYYY } from '../../utils/date';
 
 interface DashboardStats {
   totalStudents: number;
@@ -491,7 +492,7 @@ export function AdminOverview({
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {stats.recentLogs.map((l) => (
                   <tr key={l.id}>
-                    <td className="py-2 px-2 tabular-nums text-slate-500">{l.created_at}</td>
+                    <td className="py-2 px-2 tabular-nums font-mono-num text-slate-500">{formatDateTimeDDMMYYYY(l.created_at)}</td>
                     <td className="py-2 px-2 font-medium">{l.username}</td>
                     <td className="py-2 px-2 font-semibold text-blue-800 dark:text-blue-400">{l.action}</td>
                     <td className="py-2 px-2">{l.details || l.entity}</td>

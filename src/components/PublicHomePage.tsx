@@ -42,6 +42,7 @@ import {
   type UserRole,
 } from '../types';
 import { apiFetch } from '../utils/api';
+import { formatDateDDMMYYYY } from '../utils/date';
 import { PrintReportShell } from './PrintReportShell';
 import { SchoolCrest } from './SchoolCrest';
 
@@ -263,7 +264,7 @@ export function PublicHomePage({
 
   function shareNoticeWhatsApp(notice: Notice) {
     const schoolTitle = s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड';
-    const text = `*${schoolTitle}*\n📢 *${notice.title}*\n📅 दिनांक: ${notice.notice_date}\n\n${notice.content}`;
+    const text = `*${schoolTitle}*\n📢 *${notice.title}*\n📅 दिनांक: ${formatDateDDMMYYYY(notice.notice_date)}\n\n${notice.content}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
@@ -937,7 +938,7 @@ export function PublicHomePage({
                     <td className="py-3 px-3 text-xs text-orange-600 font-medium">{ex.exam_type}</td>
                     <td className="py-3 px-3">{ex.class_name}</td>
                     <td className="py-3 px-3">{ex.subject}</td>
-                    <td className="py-3 px-3 tabular-nums">{ex.exam_date}</td>
+                    <td className="py-3 px-3 tabular-nums font-mono-num">{formatDateDDMMYYYY(ex.exam_date)}</td>
                     <td className="py-3 px-3 text-xs text-slate-500">{ex.schedule_note || 'सकाळी १०:३०'}</td>
                     <td className="py-3 px-3 text-right font-mono-num">
                       {ex.max_marks + ex.oral_max_marks + ex.internal_max_marks}
@@ -1128,7 +1129,7 @@ export function PublicHomePage({
               >
                 <div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {n.notice_date} · {n.target_class} {n.is_important ? '· महत्त्वाची सूचना' : ''}
+                    {formatDateDDMMYYYY(n.notice_date)} · {n.target_class} {n.is_important ? '· महत्त्वाची सूचना' : ''}
                   </p>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{n.title}</h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">{n.content}</p>
@@ -1178,7 +1179,7 @@ export function PublicHomePage({
                         </tr>
                         <tr>
                           <td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख / लिंग</td>
-                          <td className="p-2.5 tabular-nums">{admForm.dob} · {admForm.gender}</td>
+                          <td className="p-2.5 tabular-nums">{formatDateDDMMYYYY(admForm.dob)} · {admForm.gender}</td>
                         </tr>
                         <tr>
                           <td className="p-2.5 font-semibold bg-slate-50">प्रवेश इयत्ता</td>
@@ -1430,7 +1431,7 @@ export function PublicHomePage({
                   )}
                 </div>
                 <div className="p-3.5">
-                  <p className="text-xs text-slate-500">{g.category} · {g.event_date}</p>
+                  <p className="text-xs text-slate-500">{g.category} · {formatDateDDMMYYYY(g.event_date)}</p>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1 line-clamp-1">{g.title}</h3>
                 </div>
               </button>
@@ -1527,7 +1528,7 @@ export function PublicHomePage({
             <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <h3 className="text-sm font-bold">{lightboxItem.title}</h3>
-                <p className="text-xs text-slate-500">{lightboxItem.category} · {lightboxItem.event_date}</p>
+                <p className="text-xs text-slate-500">{lightboxItem.category} · {formatDateDDMMYYYY(lightboxItem.event_date)}</p>
               </div>
               <button
                 type="button"

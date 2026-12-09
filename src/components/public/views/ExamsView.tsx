@@ -1,5 +1,6 @@
 import { Calendar, CheckCircle2 } from 'lucide-react';
 import type { Exam } from '../../../types';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 
 interface ExamsViewProps {
   exams: Exam[];
@@ -28,7 +29,7 @@ export function ExamsView({ exams }: ExamsViewProps) {
               <p>इयत्ता: {ex.class_name}</p>
               <p>विषय: {ex.subject}</p>
               <p>गुण: लेखी ({ex.max_marks}) + तोंडी/अंतर्गत ({ex.oral_max_marks + ex.internal_max_marks}) = एकूण {ex.max_marks + ex.oral_max_marks + ex.internal_max_marks}</p>
-              <p className="font-semibold text-orange-600 pt-1">परीक्षा दिनांक: {ex.exam_date || 'निश्चित केली आहे'}</p>
+              <p className="font-semibold text-orange-600 pt-1 font-mono-num">परीक्षा दिनांक: {formatDateDDMMYYYY(ex.exam_date) || 'निश्चित केली आहे'}</p>
               {ex.schedule_note && <p className="text-slate-500">वेळ: {ex.schedule_note}</p>}
             </div>
           </div>

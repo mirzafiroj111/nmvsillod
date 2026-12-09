@@ -529,6 +529,13 @@ export async function initDatabase(): Promise<void> {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS uploaded_files (
+      filename TEXT PRIMARY KEY,
+      mime_type TEXT NOT NULL,
+      data_base64 TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT ${tsDefault}
+    );
   `;
 
   if (isPostgres && pgPool) {
@@ -665,14 +672,13 @@ async function seedInitialData(): Promise<void> {
         description: 'शिष्यवृत्ती परीक्षा अर्ज भरण्याची मुदत वाढ व मार्गदर्शक सूचना.',
       },
     ]),
+    greeting_banners: '[]',
   };
 
   await dbTransaction(async (tx) => {
     for (const [k, v] of Object.entries(defaultSettings)) {
       await tx.run('INSERT INTO school_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING', k, v);
     }
-    await tx.run('INSERT INTO school_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', 'mandal_name', 'नॅशनल एज्युकेशन सोसायटी सिल्लोड संचालित');
-    await tx.run('INSERT INTO school_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', 'school_logo', '/assets/aistudio/Picsart_26-11-15_06-55-19-339_74b267af.jpg');
 
     const teacherCount = Number((await tx.get<{ c: number }>('SELECT COUNT(*) as c FROM teachers'))?.c || 0);
     if (teacherCount === 0) {

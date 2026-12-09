@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { normalizeToISODate } from './date';
 
 export function exportToExcel(rows: Record<string, unknown>[], filename: string, sheetName = 'माहिती') {
   const ws = XLSX.utils.json_to_sheet(rows);
@@ -47,17 +48,33 @@ function pickField(row: Record<string, unknown>, keys: string[]): string {
   return '';
 }
 
+function pickDateField(row: Record<string, unknown>, keys: string[]): string {
+  for (const k of Object.keys(row)) {
+    const norm = k.trim().toLowerCase();
+    if (keys.some((candidate) => norm === candidate.toLowerCase() || norm.includes(candidate.toLowerCase()))) {
+      const val = row[k];
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number') {
+        return normalizeToISODate(val) || String(val);
+      }
+      const str = String(val).trim();
+      return normalizeToISODate(str) || str;
+    }
+  }
+  return '';
+}
+
 export function mapExcelToStudents(rawRows: Record<string, unknown>[]): ParsedStudentRow[] {
   return rawRows.map((row) => {
     const gr_no = pickField(row, ['gr_no', 'gr no', 'gr', 'जनरल रजिस्टर', 'रजिस्टर क्र']);
     const roll_no = pickField(row, ['roll_no', 'roll', 'हजेरी क्र', 'हजेरी क्रमांक']);
     const full_name = pickField(row, ['full_name', 'student name', 'name', 'विद्यार्थ्याचे नाव', 'पूर्ण नाव', 'नाव']);
-    const dob = pickField(row, ['dob', 'birth', 'जन्मतारीख']);
+    const dob = pickDateField(row, ['dob', 'birth', 'जन्मतारीख', 'जन्मदिनांक']);
     const gender = pickField(row, ['gender', 'लिंग']) || 'मुलगा';
     const blood_group = pickField(row, ['blood_group', 'blood', 'रक्तगट']);
     const class_name = pickField(row, ['class_name', 'class', 'std', 'इयत्ता']);
     const division = pickField(row, ['division', 'div', 'तुकडी']) || 'अ';
-    const admission_date = pickField(row, ['admission_date', 'प्रवेश दिनांक']);
+    const admission_date = pickDateField(row, ['admission_date', 'प्रवेश दिनांक']);
     const parent_name = pickField(row, ['parent_name', 'father', 'पालकांचे नाव', 'पालक']);
     const parent_mobile = pickField(row, ['parent_mobile', 'mobile', 'phone', 'मोबाईल']);
     const address = pickField(row, ['address', 'पत्ता']);
@@ -99,12 +116,12 @@ export function downloadStudentTemplate() {
         gr_no: 'GR-2026-101',
         roll_no: '1',
         full_name: 'आदित्य रमेश पाटील',
-        dob: '2015-06-12',
+        dob: '12/06/2015',
         gender: 'मुलगा',
         blood_group: 'O+',
         class_name: 'इयत्ता ५ वी',
         division: 'अ',
-        admission_date: '2026-06-15',
+        admission_date: '15/06/2026',
         religion: 'हिंदू',
         caste: 'मराठा',
         category: 'OPEN',

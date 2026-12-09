@@ -27,6 +27,7 @@ import {
   type UserRole,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY } from '../../utils/date';
 import { downloadMcqTemplate, exportToExcel, parseExcelFile } from '../../utils/excel';
 import { PrintReportShell } from '../PrintReportShell';
 
@@ -937,7 +938,7 @@ export function AcademicsContentModule({
             {homeworkList.map((h) => (
               <div key={h.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex justify-between items-start gap-3">
                 <div>
-                  <p className="text-xs text-orange-600 font-semibold">{h.class_name} ({h.division}) · {h.subject} · अंतिम दिनांक: {h.due_date}</p>
+                  <p className="text-xs text-orange-600 font-semibold">{h.class_name} ({h.division}) · {h.subject} · अंतिम दिनांक: {formatDateDDMMYYYY(h.due_date)}</p>
                   <h4 className="font-bold text-sm mt-1">{h.title}</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{h.description}</p>
                 </div>

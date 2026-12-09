@@ -17,6 +17,7 @@ import { StudentsView } from './components/public/views/StudentsView';
 import { TeachersView } from './components/public/views/TeachersView';
 import { WebsitesView } from './components/public/views/WebsitesView';
 import { GovtOrdersView } from './components/public/views/GovtOrdersView';
+import { BirthdaysView } from './components/public/views/BirthdaysView';
 import {
   type AuthUser,
   type Exam,
@@ -174,6 +175,7 @@ export default function App() {
               {publicRoute === 'admissions' && <AdmissionsView />}
               {publicRoute === 'websites' && <WebsitesView settings={s} />}
               {publicRoute === 'orders' && <GovtOrdersView settings={s} />}
+              {publicRoute === 'birthdays' && <BirthdaysView settings={s} />}
               {publicRoute === 'contact' && <ContactView settings={s} onOpenLogin={handleOpenLogin} />}
             </main>
           </div>

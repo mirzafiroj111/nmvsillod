@@ -19,6 +19,7 @@ import {
   type UserRole,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY, normalizeToISODate } from '../../utils/date';
 import {
   downloadStudentTemplate,
   exportToExcel,
@@ -201,7 +202,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
         'पूर्ण नाव': s.full_name,
         'इयत्ता': s.class_name,
         'तुकडी': s.division,
-        'जन्मतारीख': s.dob,
+        'जन्मतारीख': formatDateDDMMYYYY(s.dob),
         'लिंग': s.gender,
         'रक्तगट': s.blood_group,
         'पालकांचे नाव': s.parent_name,
@@ -377,7 +378,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                   </tr>
                   <tr className="border-b border-slate-200">
                     <td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख (Date of Birth)</td>
-                    <td className="p-2.5 tabular-nums font-semibold">{bs.dob || '-'}</td>
+                    <td className="p-2.5 tabular-nums font-semibold">{formatDateDDMMYYYY(bs.dob) || '-'}</td>
                   </tr>
                   <tr className="border-b border-slate-200">
                     <td className="p-2.5 font-semibold bg-slate-50">धर्म (Religion)</td>
@@ -444,8 +445,8 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                   <tr><td className="p-2.5 font-semibold bg-slate-50 w-44">विद्यार्थ्याचे पूर्ण नाव</td><td className="p-2.5 font-bold">{printStudent.full_name}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">जनरल रजिस्टर क्रमांक (GR)</td><td className="p-2.5 font-mono-num">{printStudent.gr_no}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">इयत्ता व तुकडी</td><td className="p-2.5">{printStudent.class_name} · तुकडी {printStudent.division} · हजेरी क्र. {printStudent.roll_no || '-'}</td></tr>
-                  <tr><td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख / लिंग / रक्तगट</td><td className="p-2.5 tabular-nums">{printStudent.dob || '-'} · {printStudent.gender} · {printStudent.blood_group || '-'}</td></tr>
-                  <tr><td className="p-2.5 font-semibold bg-slate-50">प्रवेश दिनांक</td><td className="p-2.5 tabular-nums">{printStudent.admission_date || '-'}</td></tr>
+                  <tr><td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख / लिंग / रक्तगट</td><td className="p-2.5 tabular-nums">{formatDateDDMMYYYY(printStudent.dob) || '-'} · {printStudent.gender} · {printStudent.blood_group || '-'}</td></tr>
+                  <tr><td className="p-2.5 font-semibold bg-slate-50">प्रवेश दिनांक</td><td className="p-2.5 tabular-nums">{formatDateDDMMYYYY(printStudent.admission_date) || '-'}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">धर्म / जात / संवर्ग</td><td className="p-2.5">{printStudent.religion || '-'} / {printStudent.caste || '-'} / {printStudent.category || '-'}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">पालकांचे नाव</td><td className="p-2.5">{printStudent.parent_name}</td></tr>
                   <tr><td className="p-2.5 font-semibold bg-slate-50">पालकांचा मोबाईल क्रमांक</td><td className="p-2.5 font-mono-num">{printStudent.parent_mobile}</td></tr>
@@ -511,7 +512,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                   <td className="p-2 tabular-nums">{s.roll_no}</td>
                   <td className="p-2 font-semibold">{s.full_name}</td>
                   <td className="p-2">{s.class_name} ({s.division})</td>
-                  <td className="p-2 tabular-nums">{s.dob}</td>
+                  <td className="p-2 tabular-nums">{formatDateDDMMYYYY(s.dob) || '-'}</td>
                   <td className="p-2 font-mono-num">{s.parent_mobile}</td>
                 </tr>
               ))}
@@ -710,12 +711,12 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                                 roll_no: s.roll_no,
                                 full_name: s.full_name,
                                 photo_url: s.photo_url,
-                                dob: s.dob,
+                                dob: normalizeToISODate(s.dob) || s.dob,
                                 gender: s.gender,
                                 blood_group: s.blood_group,
                                 class_name: s.class_name,
                                 division: s.division,
-                                admission_date: s.admission_date,
+                                admission_date: normalizeToISODate(s.admission_date) || s.admission_date,
                                 parent_name: s.parent_name,
                                 parent_mobile: s.parent_mobile,
                                 address: s.address,
@@ -909,6 +910,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                     <th className="p-2">नाव</th>
                     <th className="p-2">इयत्ता</th>
                     <th className="p-2">तुकडी</th>
+                    <th className="p-2">जन्मतारीख</th>
                     <th className="p-2">धर्म / जात / संवर्ग</th>
                     <th className="p-2">मोबाईल</th>
                   </tr>
@@ -921,6 +923,7 @@ export function StudentsModule({ role, assignedClasses = [] }: StudentsModulePro
                       <td className="p-2">{r.full_name}</td>
                       <td className="p-2">{r.class_name}</td>
                       <td className="p-2">{r.division}</td>
+                      <td className="p-2 font-mono-num">{formatDateDDMMYYYY(r.dob) || '-'}</td>
                       <td className="p-2">{[r.religion, r.caste, r.category].filter(Boolean).join(' / ') || '-'}</td>
                       <td className="p-2 font-mono-num">{r.parent_mobile}</td>
                     </tr>

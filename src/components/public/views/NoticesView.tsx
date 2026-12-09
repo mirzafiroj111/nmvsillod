@@ -1,5 +1,6 @@
 import { Calendar } from 'lucide-react';
 import type { Notice } from '../../../types';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 
 interface NoticesViewProps {
   notices: Notice[];
@@ -20,8 +21,8 @@ export function NoticesView({ notices }: NoticesViewProps) {
         {notices.map((n) => (
           <div key={n.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-3 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-50 dark:bg-orange-950/50 px-3 py-1 rounded-full">
-                <Calendar className="w-3.5 h-3.5" /> {n.notice_date}
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-50 dark:bg-orange-950/50 px-3 py-1 rounded-full font-mono-num">
+                <Calendar className="w-3.5 h-3.5" /> {formatDateDDMMYYYY(n.notice_date)}
               </span>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 text-xs font-semibold">
@@ -36,7 +37,7 @@ export function NoticesView({ notices }: NoticesViewProps) {
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">{n.content}</p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
               <span>प्रसारक: {n.created_by || 'प्रशासन'}</span>
-              {n.expiry_date && <span>वैधता मुदत: {n.expiry_date} पर्यंत</span>}
+              {n.expiry_date && <span className="font-mono-num">वैधता मुदत: {formatDateDDMMYYYY(n.expiry_date)} पर्यंत</span>}
             </div>
           </div>
         ))}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Printer, Upload } from 'lucide-react';
 import { SCHOOL_CLASSES, type Student, type UserRole } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY } from '../../utils/date';
 import { mapExcelToStudents, parseExcelFile } from '../../utils/excel';
 import { SchoolCrest } from '../SchoolCrest';
 
@@ -181,7 +182,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
                     <p className="font-bold text-xs text-blue-950">{s.full_name}</p>
                     <p><span className="text-slate-500">GR क्र.:</span> <span className="font-mono-num font-semibold">{s.gr_no}</span></p>
                     <p><span className="text-slate-500">इयत्ता:</span> {s.class_name} ({s.division})</p>
-                    <p><span className="text-slate-500">जन्मतारीख:</span> <span className="tabular-nums">{s.dob || '-'}</span></p>
+                    <p><span className="text-slate-500">जन्मतारीख:</span> <span className="tabular-nums font-mono-num">{formatDateDDMMYYYY(s.dob) || '-'}</span></p>
                     {s.blood_group && <p><span className="text-slate-500">रक्तगट:</span> <span className="font-bold text-red-700">{s.blood_group}</span></p>}
                   </div>
                 </div>

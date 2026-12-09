@@ -1,5 +1,6 @@
 import { Award, BookOpen, Calendar, Layers } from 'lucide-react';
 import type { Exam, StudyMaterial, McqQuiz } from '../../../types';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 
 interface AcademicsViewProps {
   settings: Record<string, string>;
@@ -61,7 +62,7 @@ export function AcademicsView({ settings: s, exams, materials, quizzes, onStartQ
               <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">{ex.exam_type}</span>
               <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1">{ex.title}</h4>
               <p className="text-xs text-slate-500">इयत्ता: {ex.class_name} · विषय: {ex.subject}</p>
-              <p className="text-xs text-orange-600 font-semibold">दिनांक: {ex.exam_date || 'निश्चित केली आहे'}</p>
+              <p className="text-xs text-orange-600 font-semibold font-mono-num">दिनांक: {formatDateDDMMYYYY(ex.exam_date) || 'निश्चित केली आहे'}</p>
             </div>
           ))}
         </div>

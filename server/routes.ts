@@ -27,7 +27,7 @@ import {
   uploadsDir,
   isPostgres,
 } from './db.ts';
-import { ALLOWED_UPLOAD_EXTENSIONS, saveUploadedFile } from './storage.ts';
+import { ALLOWED_UPLOAD_EXTENSIONS, getStoredUploadedFile, saveUploadedFile } from './storage.ts';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -107,6 +107,75 @@ function getTodayMarathiDay(): string {
   return days[new Date().getDay()] || 'सोमवार';
 }
 
+const DEVANAGARI_DIGITS_MAP = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+function toWesternDigitsServer(val: string): string {
+  return String(val).replace(/[०-९]/g, (ch) => {
+    const idx = DEVANAGARI_DIGITS_MAP.indexOf(ch);
+    return idx >= 0 ? String(idx) : ch;
+  });
+}
+
+function getTodayISTInfo(): { day: number; month: number; year: number; formatted: string } {
+  const iso = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const [yStr, mStr, dStr] = iso.split('-');
+  return {
+    day: Number(dStr),
+    month: Number(mStr),
+    year: Number(yStr),
+    formatted: `${dStr}/${mStr}/${yStr}`,
+  };
+}
+
+function extractDobDayMonth(dobRaw?: string | null): { day: number; month: number } | null {
+  if (!dobRaw) return null;
+  const clean = toWesternDigitsServer(String(dobRaw)).trim();
+  if (!clean) return null;
+  // YYYY-MM-DD or YYYY/MM/DD
+  const ymd = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (ymd) {
+    const month = Number(ymd[2]);
+    const day = Number(ymd[3]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) return { day, month };
+  }
+  // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY
+  const dmy = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+  if (dmy) {
+    const day = Number(dmy[1]);
+    const month = Number(dmy[2]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) return { day, month };
+  }
+  return null;
+}
+
+function normalizeDateForStorage(raw: unknown): string {
+  const clean = toWesternDigitsServer(String(raw ?? '')).trim();
+  if (!clean) return '';
+  const ymd = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (ymd) {
+    const y = Number(ymd[1]);
+    const m = Number(ymd[2]);
+    const d = Number(ymd[3]);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+  const dmy = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (dmy) {
+    const d = Number(dmy[1]);
+    const m = Number(dmy[2]);
+    const y = Number(dmy[3]);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+  return clean;
+}
+
 async function getSettingsObject(): Promise<Record<string, string>> {
   const rows = await dbAll<{ key: string; value: string }>('SELECT key, value FROM school_settings');
   const map: Record<string, string> = {};
@@ -124,16 +193,46 @@ function calculateGrade(percentage: number): string {
 }
 
 export function registerRoutes(app: express.Application) {
-  // Safe static serving for local fallback uploads with strict path confinement
-  app.get('/uploads/:filename', (req, res) => {
-    const requested = path.basename(req.params.filename || '');
-    const resolved = path.resolve(uploadsDir, requested);
-    if (!resolved.startsWith(uploadsDir + path.sep) || !fs.existsSync(resolved)) {
-      res.status(404).json({ error: 'फाईल सापडली नाही.' });
-      return;
-    }
-    res.sendFile(resolved);
+  // Ensure API responses are never stale-cached by browsers or reverse proxies
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    next();
   });
+
+  // Safe static serving for local / database-persisted uploads with strict path confinement
+  app.get(
+    '/uploads/:filename',
+    asyncHandler(async (req, res) => {
+      const requested = path.basename(req.params.filename || '');
+      if (!requested) {
+        res.status(404).json({ error: 'फाईल सापडली नाही.' });
+        return;
+      }
+      const resolved = path.resolve(uploadsDir, requested);
+      if (!resolved.startsWith(uploadsDir + path.sep)) {
+        res.status(404).json({ error: 'फाईल सापडली नाही.' });
+        return;
+      }
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+
+      if (fs.existsSync(resolved)) {
+        res.sendFile(resolved);
+        return;
+      }
+
+      const stored = await getStoredUploadedFile(requested);
+      if (!stored) {
+        res.status(404).json({ error: 'फाईल सापडली नाही.' });
+        return;
+      }
+
+      const safeMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+      const contentType = safeMimeTypes.has(stored.mimeType) ? stored.mimeType : 'application/octet-stream';
+      res.setHeader('Content-Type', contentType);
+      res.send(stored.buffer);
+    })
+  );
 
   // ==========================================
   // 1. AUTHENTICATION & ADMIN BOOTSTRAP
@@ -350,6 +449,34 @@ export function registerRoutes(app: express.Application) {
         notices,
         gallery,
         stats: { totalStudents, totalTeachers, totalBooks, totalQuizzes },
+      });
+    })
+  );
+
+  app.get(
+    '/api/public/birthdays',
+    asyncHandler(async (_req, res) => {
+      const todayIst = getTodayISTInfo();
+      const rows = await dbAll<{
+        id: number;
+        full_name: string;
+        class_name: string;
+        division: string;
+        photo_url: string;
+        dob: string;
+      }>(
+        `SELECT id, full_name, class_name, division, photo_url, dob
+         FROM students
+         WHERE dob != ''
+         ORDER BY class_name ASC, division ASC, full_name ASC`
+      );
+      const students = rows.filter((st) => {
+        const dm = extractDobDayMonth(st.dob);
+        return dm !== null && dm.day === todayIst.day && dm.month === todayIst.month;
+      });
+      res.json({
+        today: todayIst.formatted,
+        students,
       });
     })
   );
@@ -1101,12 +1228,12 @@ export function registerRoutes(app: express.Application) {
         String(s.roll_no || '').trim(),
         String(s.full_name).trim(),
         String(s.photo_url || '').trim(),
-        String(s.dob || '').trim(),
+        normalizeDateForStorage(s.dob),
         String(s.gender || 'मुलगा'),
         String(s.blood_group || '').trim(),
         String(s.class_name).trim(),
         String(s.division || 'अ').trim(),
-        String(s.admission_date || todayDateStr()),
+        normalizeDateForStorage(s.admission_date || todayDateStr()),
         String(s.parent_name || '').trim(),
         String(s.parent_mobile || '').trim(),
         String(s.address || '').trim(),
@@ -1159,12 +1286,12 @@ export function registerRoutes(app: express.Application) {
         String(s.roll_no || '').trim(),
         String(s.full_name).trim(),
         String(s.photo_url || '').trim(),
-        String(s.dob || '').trim(),
+        normalizeDateForStorage(s.dob),
         String(s.gender || 'मुलगा'),
         String(s.blood_group || '').trim(),
         String(s.class_name).trim(),
         String(s.division || 'अ').trim(),
-        String(s.admission_date || ''),
+        normalizeDateForStorage(s.admission_date),
         String(s.parent_name || '').trim(),
         String(s.parent_mobile || '').trim(),
         String(s.address || '').trim(),
@@ -1238,12 +1365,12 @@ export function registerRoutes(app: express.Application) {
                  WHERE id = ?`,
                 String(r.roll_no || ''),
                 fullName,
-                String(r.dob || ''),
+                normalizeDateForStorage(r.dob),
                 String(r.gender || 'मुलगा'),
                 String(r.blood_group || ''),
                 className,
                 String(r.division || 'अ'),
-                String(r.admission_date || ''),
+                normalizeDateForStorage(r.admission_date),
                 String(r.parent_name || ''),
                 String(r.parent_mobile || ''),
                 String(r.address || ''),
@@ -1265,12 +1392,12 @@ export function registerRoutes(app: express.Application) {
               grNo,
               String(r.roll_no || ''),
               fullName,
-              String(r.dob || ''),
+              normalizeDateForStorage(r.dob),
               String(r.gender || 'मुलगा'),
               String(r.blood_group || ''),
               className,
               String(r.division || 'अ'),
-              String(r.admission_date || today),
+              normalizeDateForStorage(r.admission_date || today),
               String(r.parent_name || ''),
               String(r.parent_mobile || ''),
               String(r.address || ''),

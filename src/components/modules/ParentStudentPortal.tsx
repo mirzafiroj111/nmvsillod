@@ -24,6 +24,7 @@ import {
   type TimetableEntry,
 } from '../../types';
 import { apiFetch } from '../../utils/api';
+import { formatDateDDMMYYYY } from '../../utils/date';
 import { PrintReportShell } from '../PrintReportShell';
 
 interface ReportPayload {
@@ -221,7 +222,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
               <div className="grid sm:grid-cols-3 md:grid-cols-5 gap-2">
                 {attendance.slice(0, 15).map((a) => (
                   <div key={a.id} className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs flex justify-between items-center">
-                    <span className="tabular-nums">{a.date}</span>
+                    <span className="tabular-nums font-mono-num">{formatDateDDMMYYYY(a.date)}</span>
                     <span className={`font-semibold ${a.status === 'present' ? 'text-green-700' : a.status === 'absent' ? 'text-red-600' : 'text-amber-600'}`}>
                       {a.status === 'present' ? 'उपस्थित' : a.status === 'absent' ? 'अनुपस्थित' : 'रजा'}
                     </span>
@@ -341,7 +342,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
                 <div key={h.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs space-y-1">
                   <p className="font-bold text-sm">{h.title} ({h.subject})</p>
                   <p className="text-slate-600 dark:text-slate-300">{h.description}</p>
-                  <p className="text-slate-500">अंतिम दिनांक: {h.due_date} · शिक्षक: {h.teacher_name}</p>
+                  <p className="text-slate-500">अंतिम दिनांक: {formatDateDDMMYYYY(h.due_date)} · शिक्षक: {h.teacher_name}</p>
                 </div>
               ))
             )}
@@ -354,7 +355,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
             ) : (
               scopedNotices.slice(0, 4).map((n) => (
                 <div key={n.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
-                  <p className="text-slate-500">{n.notice_date} · {n.target_class}</p>
+                  <p className="text-slate-500 font-mono-num">{formatDateDDMMYYYY(n.notice_date)} · {n.target_class}</p>
                   <p className="font-bold text-sm mt-0.5">{n.title}</p>
                   <p className="text-slate-600 dark:text-slate-300 mt-1">{n.content}</p>
                 </div>
@@ -381,7 +382,7 @@ export function ParentStudentPortal({ user, activeTab }: { user: AuthUser; activ
               ) : (
                 scopedExams.slice(0, 4).map((ex) => (
                   <p key={ex.id} className="text-xs text-slate-600 dark:text-slate-400">
-                    • {ex.title} ({ex.class_name}) — {ex.exam_date}
+                    • {ex.title} ({ex.class_name}) — {formatDateDDMMYYYY(ex.exam_date)}
                   </p>
                 ))
               )}

@@ -1,5 +1,6 @@
 import { Calendar, CheckCircle2, Clock, FileText, Users } from 'lucide-react';
 import type { Notice } from '../../../types';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 
 interface ParentsViewProps {
   notices: Notice[];
@@ -56,7 +57,7 @@ export function ParentsView({ notices, settings: s }: ParentsViewProps) {
           <div className="space-y-3">
             {parentNotices.slice(0, 5).map((n) => (
               <div key={n.id} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
-                <span className="font-semibold text-orange-600">{n.notice_date}</span>
+                <span className="font-semibold text-orange-600 font-mono-num">{formatDateDDMMYYYY(n.notice_date)}</span>
                 <h4 className="font-bold text-slate-900 dark:text-white">{n.title}</h4>
                 <p className="text-slate-600 dark:text-slate-300 line-clamp-2">{n.content}</p>
               </div>

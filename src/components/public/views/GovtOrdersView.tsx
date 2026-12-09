@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ExternalLink, FileText, MessageSquare, Search } from 'lucide-react';
+import { formatDateDDMMYYYY } from '../../../utils/date';
 import { toSafeHttpUrl } from './WebsitesView';
 
 export interface GovernmentOrder {
@@ -38,7 +39,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
       o.title.toLowerCase().includes(q) ||
       o.description.toLowerCase().includes(q) ||
       dept.toLowerCase().includes(q) ||
-      o.order_date.toLowerCase().includes(q)
+      formatDateDDMMYYYY(o.order_date).toLowerCase().includes(q)
     );
   });
 
@@ -133,7 +134,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
                     </span>
                     {order.order_date && (
                       <span className="text-xs text-slate-500 font-mono-num font-semibold">
-                        दिनांक: {order.order_date}
+                        दिनांक: {formatDateDDMMYYYY(order.order_date)}
                       </span>
                     )}
                   </div>
@@ -150,7 +151,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => shareOnWhatsApp(order.title, `विभाग: ${order.department || 'शालेय शिक्षण विभाग'} · दिनांक: ${order.order_date || 'N/A'}`, safeUrl)}
+                    onClick={() => shareOnWhatsApp(order.title, `विभाग: ${order.department || 'शालेय शिक्षण विभाग'} · दिनांक: ${formatDateDDMMYYYY(order.order_date) || 'N/A'}`, safeUrl)}
                     className="px-4 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" /> व्हॉट्सअँप शेअर
