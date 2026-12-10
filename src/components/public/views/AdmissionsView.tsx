@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { GraduationCap, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { SCHOOL_CLASSES } from '../../../types';
 import { apiFetch } from '../../../utils/api';
+import { formatDateDDMMYYYY } from '../../../utils/date';
+import { PrintReportShell } from '../../PrintReportShell';
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'तपासणी अधीन (Pending)',
@@ -89,8 +91,8 @@ export function AdmissionsView() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
-      <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12 print:max-w-none print:p-0 print:m-0 print:space-y-0">
+      <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4 no-print">
         <p className="text-xs font-semibold text-orange-300 uppercase tracking-widest">प्रवेश प्रक्रिया</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">शैक्षणिक वर्ष २०२६-२७ नवीन प्रवेश अर्ज</h1>
         <p className="text-orange-100 max-w-2xl text-sm sm:text-base">
@@ -98,28 +100,68 @@ export function AdmissionsView() {
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        <div className="lg:col-span-8 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs">
+      <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start print:block">
+        <div className="lg:col-span-8 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs print:border-0 print:p-0 print:rounded-none print:shadow-none print:bg-white">
           {admSuccess ? (
-            <div className="text-center py-8 sm:py-10 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
-                ✓
+            <div className="space-y-4">
+              <div className="text-center py-4 space-y-2 no-print">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
+                  ✓
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">प्रवेश अर्ज यशस्वीरीत्या नोंदवला गेला!</h2>
+                <p className="text-xs text-slate-500">खालील अर्ज पावती A4 आकारावर प्रिंट किंवा PDF जतन करा.</p>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">प्रवेश अर्ज यशस्वीरीत्या नोंदवला गेला!</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                विद्यार्थ्याचे नाव: <span className="font-bold">{admSuccess.student_name}</span>
-              </p>
-              <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 max-w-sm mx-auto">
-                <p className="text-xs text-blue-700 dark:text-blue-300">तुमचा अर्ज क्रमांक (Application No):</p>
-                <p className="text-lg sm:text-xl font-black text-blue-900 dark:text-blue-200 font-mono-num break-all">{admSuccess.application_no}</p>
-              </div>
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 pt-4">
+
+              <PrintReportShell
+                title="ऑनलाइन प्रवेश अर्ज पावती"
+                subtitle={`अर्ज क्र.: ${admSuccess.application_no}`}
+                signatureLabels={['पालक स्वाक्षरी', 'प्रवेश लिपिक', 'मुख्याध्यापक स्वाक्षरी व शिक्का']}
+              >
+                <div className="space-y-4">
+                  <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-blue-900">प्रवेश अर्ज क्रमांक (Application No):</span>
+                    <span className="text-base font-black text-blue-950 font-mono-num">{admSuccess.application_no}</span>
+                  </div>
+                  <table className="w-full text-xs sm:text-sm border border-slate-300">
+                    <tbody>
+                      <tr>
+                        <td className="p-2.5 font-semibold bg-slate-50 w-48">विद्यार्थ्याचे पूर्ण नाव</td>
+                        <td className="p-2.5 font-bold">{admSuccess.student_name}</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-semibold bg-slate-50">प्रवेश इयत्ता व लिंग</td>
+                        <td className="p-2.5">{admForm.applying_class} · {admForm.gender}</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-semibold bg-slate-50">जन्मतारीख</td>
+                        <td className="p-2.5 tabular-nums">{formatDateDDMMYYYY(admForm.dob) || '-'}</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-semibold bg-slate-50">पालकांचे नाव व मोबाईल</td>
+                        <td className="p-2.5 font-mono-num">{admForm.parent_name} ({admForm.parent_mobile})</td>
+                      </tr>
+                      <tr>
+                        <td className="p-2.5 font-semibold bg-slate-50">संपूर्ण पत्ता</td>
+                        <td className="p-2.5">{admForm.address}</td>
+                      </tr>
+                      {(admForm.previous_school || admForm.previous_class) && (
+                        <tr>
+                          <td className="p-2.5 font-semibold bg-slate-50">मागील शाळा व इयत्ता</td>
+                          <td className="p-2.5">{admForm.previous_school || '-'} {admForm.previous_class ? `(${admForm.previous_class})` : ''}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </PrintReportShell>
+
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 pt-2 no-print">
                 <button
                   type="button"
                   onClick={() => window.print()}
                   className="px-5 py-2.5 rounded-xl bg-blue-800 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4" /> अर्ज प्रिंट करा
+                  <Printer className="w-4 h-4" /> A4 अर्ज प्रिंट / PDF करा
                 </button>
                 <button
                   type="button"
@@ -257,7 +299,7 @@ export function AdmissionsView() {
           )}
         </div>
 
-        <div className="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
+        <div className="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0 no-print">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">प्रवेश अर्जाची स्थिती तपासा</h3>
             <form onSubmit={handleTrackAdmission} className="space-y-3">

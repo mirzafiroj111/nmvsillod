@@ -118,8 +118,8 @@ function LeavingCertificateSheet({
   ];
 
   return (
-    <div className="overflow-x-auto print:overflow-visible">
-      <div className="bg-white text-slate-900 border-2 border-slate-900 p-3.5 sm:p-5 rounded-none print:border-2 print:border-slate-900 print:p-4 max-w-[210mm] min-w-[300px] mx-auto">
+    <div className="overflow-x-auto print:overflow-visible a4-print-sheet">
+      <div className="bg-white text-slate-900 border-2 border-slate-900 p-3.5 sm:p-5 rounded-none print:border-2 print:border-slate-900 print:p-3.5 max-w-[210mm] min-w-[300px] print:min-w-0 print:max-w-none print:w-full mx-auto">
         {/* Top Copy Label & Official School Header */}
         <div className="flex flex-col sm:flex-row print:flex-row items-start justify-between gap-3 border-b-2 border-slate-900 pb-3 mb-2.5">
         <div className="flex items-center gap-3">
@@ -186,27 +186,27 @@ function LeavingCertificateSheet({
       </table>
 
       {/* Certification Declaration & Signatures */}
-      <div className="mt-3 space-y-6">
+      <div className="mt-2.5 space-y-4">
         <p className="text-[11px] font-medium text-slate-800 leading-snug">
           प्रमाणित करण्यात येते की, वरील सर्व माहिती शाळेच्या जनरल रजिस्टर (G.R.) वरून तपासून सत्य व बरोबर देण्यात आली आहे.
           दाखल्यामध्ये अनधिकृत खाडाखोड किंवा बदल करणे दंडनीय आहे.
         </p>
 
-        <div className="grid grid-cols-3 gap-4 pt-6 text-center text-[11px] font-semibold text-slate-800 print-break-inside-avoid">
+        <div className="grid grid-cols-3 gap-4 pt-4 text-center text-[11px] font-semibold text-slate-800 print-break-inside-avoid">
           <div>
-            <div className="h-8" />
+            <div className="h-7" />
             <p className="border-t border-slate-700 pt-1">लिपिक / वर्गशिक्षक स्वाक्षरी</p>
           </div>
           <div>
-            <div className="h-8" />
+            <div className="h-7" />
             <p className="border-t border-slate-700 pt-1">शाळेचा अधिकृत शिक्का</p>
           </div>
           <div>
-            <div className="h-8" />
+            <div className="h-7" />
             <p className="border-t border-slate-700 pt-1">मुख्याध्यापक स्वाक्षरी व शिक्का</p>
           </div>
-          </div>
         </div>
+      </div>
       </div>
     </div>
   );

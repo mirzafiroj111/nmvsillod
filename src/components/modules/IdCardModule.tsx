@@ -154,12 +154,21 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
       )}
 
       {/* ID Cards Grid */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div
+        className={`a4-print-sheet grid gap-6 print:gap-4 ${
+          side === 'both' ? 'md:grid-cols-2 print:grid-cols-1' : 'md:grid-cols-2 print:grid-cols-2'
+        }`}
+      >
         {displayList.map((s) => (
-          <div key={s.id} className="flex flex-wrap gap-3 justify-center print-break-inside-avoid">
+          <div
+            key={s.id}
+            className={`flex flex-wrap gap-3 justify-center print-break-inside-avoid ${
+              side === 'both' ? 'print:flex-nowrap print:justify-between' : ''
+            }`}
+          >
             {/* Front Side */}
             {(side === 'both' || side === 'front') && (
-              <div className="w-full max-w-[320px] print:w-[320px] rounded-xl overflow-hidden border-2 border-blue-900 bg-white text-slate-900 shadow-sm flex flex-col">
+              <div className="w-full max-w-[320px] print:w-[88mm] print:max-w-[88mm] rounded-xl overflow-hidden border-2 border-blue-900 bg-white text-slate-900 shadow-sm print:shadow-none flex flex-col">
                 <div className="bg-blue-900 text-white px-3 py-2.5 flex items-center gap-2.5">
                   <SchoolCrest className="w-8 h-8 shrink-0" logoUrl={settings.school_logo} />
                   <div>
@@ -195,7 +204,7 @@ export function IdCardModule({ role, assignedClasses = [] }: { role: UserRole; a
 
             {/* Back Side */}
             {(side === 'both' || side === 'back') && (
-              <div className="w-full max-w-[320px] print:w-[320px] rounded-xl overflow-hidden border-2 border-slate-400 bg-white text-slate-900 shadow-sm flex flex-col justify-between p-4 text-[11px]">
+              <div className="w-full max-w-[320px] print:w-[88mm] print:max-w-[88mm] rounded-xl overflow-hidden border-2 border-slate-400 bg-white text-slate-900 shadow-sm print:shadow-none flex flex-col justify-between p-4 text-[11px]">
                 <div className="space-y-1.5">
                   <p className="font-bold text-blue-950 text-xs border-b border-slate-200 pb-1">
                     महत्त्वाची माहिती व पत्ता

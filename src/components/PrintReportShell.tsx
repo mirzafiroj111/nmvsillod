@@ -34,9 +34,9 @@ export function PrintReportShell({
   const todayStr = getTodayISTParts().formatted;
 
   return (
-    <div className="bg-white text-slate-900 p-4 sm:p-8 rounded-xl border border-slate-200 print:border-0 print:p-0 print:rounded-none">
+    <div className="a4-print-sheet bg-white text-slate-900 p-4 sm:p-8 rounded-xl border border-slate-200">
       {/* Official A4 School Header */}
-      <div className="flex items-center justify-between border-b-2 border-blue-900 pb-4 mb-5 gap-4">
+      <div className="flex flex-col sm:flex-row print:flex-row items-start sm:items-center print:items-center justify-between border-b-2 border-blue-900 pb-4 mb-5 gap-4">
         <div className="flex items-center gap-4">
           <SchoolCrest className="w-14 h-14 shrink-0" logoUrl={s.school_logo} />
           <div>

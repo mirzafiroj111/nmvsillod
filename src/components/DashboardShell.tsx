@@ -187,7 +187,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex overflow-x-hidden print:block print:min-h-0 print:h-auto print:overflow-visible print:bg-white print:text-slate-900">
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-64 bg-blue-950 text-white border-r border-blue-900 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
@@ -253,7 +253,7 @@ export function DashboardShell({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 print:block">
         {/* Top Bar */}
         <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 no-print">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -307,7 +307,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-3 sm:p-6 max-w-7xl w-full min-w-0 mx-auto">
+        <main className="flex-1 p-3 sm:p-6 max-w-7xl w-full min-w-0 mx-auto print:p-0 print:m-0 print:max-w-none print:w-full">
           {ephemeralDbWarning && isSuperAdmin && (
             <div className="mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start justify-between gap-3 no-print">
               <div className="space-y-1">

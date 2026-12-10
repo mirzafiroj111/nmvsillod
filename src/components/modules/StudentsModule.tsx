@@ -319,7 +319,7 @@ export function StudentsModule({ role, assignedClasses = [], onOpenLeavingCertif
           </div>
         </div>
 
-        <div className="max-w-[210mm] mx-auto">
+        <div className="max-w-[210mm] mx-auto print:max-w-none print:w-full">
           <PrintReportShell
             title="बोनाफाईड प्रमाणपत्र"
             subtitle={`क्र.: ${bonafideCertNo}`}

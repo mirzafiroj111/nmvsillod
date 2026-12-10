@@ -106,7 +106,7 @@ export function PublicHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs no-print">
       {/* Top utility bar */}
       <div className="bg-blue-900 text-blue-100 text-xs py-1.5 px-3 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">

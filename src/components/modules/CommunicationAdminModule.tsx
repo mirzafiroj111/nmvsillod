@@ -35,6 +35,7 @@ import {
 import { apiFetch } from '../../utils/api';
 import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, getTodayISTParts } from '../../utils/date';
 import { getGoogleDriveDirectUrl } from '../../utils/drive';
+import { buildWhatsAppUrl, formatWhatsAppDisplay, normalizeWhatsAppNumber } from '../../utils/whatsapp';
 import {
   GREETING_BANNER_THEMES,
   parseGreetingBanners,
@@ -515,8 +516,30 @@ export function CommunicationAdminModule({
                   {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
                 <input type="date" value={waDate} onChange={(e) => setWaDate(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
-                <input placeholder="पालकांचा मोबाईल (१० अंकी)" value={waPhone} onChange={(e) => setWaPhone(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+                <input
+                  type="tel"
+                  placeholder="WhatsApp मोबाईल क्र. (उदा. 9823011223 किंवा +91...)"
+                  value={waPhone}
+                  onChange={(e) => {
+                    setError('');
+                    setWaPhone(e.target.value);
+                  }}
+                  className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                />
               </div>
+              {waPhone.trim() && (
+                <p
+                  className={`text-[11px] font-semibold ${
+                    normalizeWhatsAppNumber(waPhone)
+                      ? 'text-green-700 dark:text-green-400'
+                      : 'text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  {normalizeWhatsAppNumber(waPhone)
+                    ? `✓ थेट ${formatWhatsAppDisplay(normalizeWhatsAppNumber(waPhone))} या नंबरच्या WhatsApp चॅट वॉलवर उघडेल`
+                    : 'कृपया वैध १० अंकी मोबाईल / WhatsApp क्रमांक टाका.'}
+                </p>
+              )}
               <textarea rows={3} placeholder="अतिरिक्त तपशील / विशेष सूचना" value={waCustomNote} onChange={(e) => setWaCustomNote(e.target.value)} className="w-full min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
 
@@ -538,18 +561,33 @@ export function CommunicationAdminModule({
                 >
                   <Copy className="w-4 h-4" /> संदेश कॉपी करा
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const text = buildWhatsAppMessage();
-                    const clean = waPhone.replace(/\D/g, '');
-                    const url = clean.length === 10 ? `https://wa.me/91${clean}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
-                    window.open(url, '_blank', 'noopener,noreferrer');
-                  }}
-                  className="px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" /> WhatsApp वर पाठवा
-                </button>
+                {(() => {
+                  const hasInput = waPhone.trim().length > 0;
+                  const normalized = normalizeWhatsAppNumber(waPhone);
+                  const text = buildWhatsAppMessage();
+                  if (hasInput && !normalized) {
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setError('कृपया वैध १० अंकी WhatsApp क्रमांक प्रविष्ट करा (उदा. 9823011223 किंवा +91 9823011223).')}
+                        className="px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <MessageSquare className="w-4 h-4" /> WhatsApp वर पाठवा
+                      </button>
+                    );
+                  }
+                  return (
+                    <a
+                      href={buildWhatsAppUrl(waPhone, text)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <MessageSquare className="w-4 h-4" />{' '}
+                      {normalized ? `${formatWhatsAppDisplay(normalized)} वर पाठवा` : 'WhatsApp वर पाठवा'}
+                    </a>
+                  );
+                })()}
               </div>
             </div>
           </div>

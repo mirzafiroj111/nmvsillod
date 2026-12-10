@@ -128,7 +128,7 @@ export default function App() {
           onLogout={handleLogout}
         />
       ) : (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col justify-between overflow-x-hidden selection:bg-orange-500 selection:text-white">
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col justify-between overflow-x-hidden selection:bg-orange-500 selection:text-white print:block print:min-h-0 print:h-auto print:overflow-visible print:bg-white print:text-slate-900">
           <div>
             <PublicHeader
               currentRoute={publicRoute}

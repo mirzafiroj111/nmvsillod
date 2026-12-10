@@ -16,6 +16,7 @@ import {
 import { apiFetch } from '../../utils/api';
 import { formatDateDDMMYYYY, getTodayISTParts } from '../../utils/date';
 import { exportToExcel } from '../../utils/excel';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { PrintReportShell } from '../PrintReportShell';
 
 interface MonthlyRow {
@@ -113,13 +114,11 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
     loadDaily();
   }
 
-  function sendAbsentWhatsApp(r: AttendanceRow) {
+  function getAbsentWhatsAppUrl(r: AttendanceRow): string {
     const schoolUrl = window.location.origin;
     const formattedDate = formatDateDDMMYYYY(date);
     const text = `नमस्कार ${r.parent_name},\nनॅशनल मराठी विद्यालय, सिल्लोड येथून सूचना: आपला पाल्य *${r.full_name}* (${r.class_name} - ${r.division}) आज दिनांक ${formattedDate} रोजी शाळेत *गैरहजर* आहे. कृपया कारण कळवावे.\n\n🌐 शाळेची वेबसाईट: ${schoolUrl}`;
-    const phone = (r.parent_mobile || '').replace(/\D/g, '');
-    const waUrl = phone.length === 10 ? `https://wa.me/91${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    return buildWhatsAppUrl(r.parent_mobile, text);
   }
 
   const absentList = rows.filter((r) => (draftStatus[r.student_id] || r.status) === 'absent');
@@ -406,13 +405,14 @@ export function AttendanceModule({ role, assignedClasses = [] }: { role: UserRol
                     <p className="text-sm font-bold">{r.full_name} ({r.class_name} - {r.division})</p>
                     <p className="text-xs text-slate-500">पालक: {r.parent_name} · मोबाईल: {r.parent_mobile}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => sendAbsentWhatsApp(r)}
+                  <a
+                    href={getAbsentWhatsAppUrl(r)}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-3.5 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" /> WhatsApp सूचना पाठवा
-                  </button>
+                  </a>
                 </div>
               ))}
             </div>
