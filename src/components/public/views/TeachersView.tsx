@@ -7,7 +7,7 @@ interface TeachersViewProps {
 
 export function TeachersView({ teachers }: TeachersViewProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-12">
       <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-300 uppercase tracking-widest">शिक्षक विभाग</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">अनुभवी व मार्गदर्शक शिक्षकवृंद</h1>
@@ -16,7 +16,7 @@ export function TeachersView({ teachers }: TeachersViewProps) {
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6">
         {teachers.map((t) => {
           let classes: string[] = [];
           let subjects: string[] = [];

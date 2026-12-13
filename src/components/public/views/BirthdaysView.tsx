@@ -128,7 +128,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-12">
       {/* Hero Banner */}
       <div className="bg-gradient-to-r from-orange-600 via-rose-700 to-indigo-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +260,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
         </div>
 
         {loading ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -281,7 +281,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
             </p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {students.map((st) => (
               <div
                 key={st.id}

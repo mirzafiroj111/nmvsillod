@@ -43,7 +43,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-10">
       <div className="bg-gradient-to-r from-teal-900 to-blue-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">अभ्यास साहित्य व ई-ग्रंथालय</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">डिजिटल अभ्यास साहित्य आणि वाचनालय</h1>
@@ -123,7 +123,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             {filteredMaterials.map((m) => (
               <div key={m.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">
@@ -175,7 +175,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5">
             {filteredBooks.map((b) => (
               <div key={b.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">

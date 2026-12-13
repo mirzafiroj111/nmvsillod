@@ -108,8 +108,8 @@ export function PublicHeader({
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs no-print">
       {/* Top utility bar */}
-      <div className="bg-blue-900 text-blue-100 text-xs py-1.5 px-3 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+      <div className="bg-blue-900 text-blue-100 text-xs py-1.5 px-3 sm:px-6 lg:px-8 xl:px-10">
+        <div className="w-full max-w-[1920px] mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
           <div className="flex items-center gap-3 sm:gap-4">
             <span className="flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-orange-400 shrink-0" /> {phone || '+91 2438 222450'}
@@ -146,7 +146,7 @@ export function PublicHeader({
       </div>
 
       {/* Main Brand Header */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-4">
+      <div className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-2.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => onRouteChange('home')}
@@ -175,9 +175,9 @@ export function PublicHeader({
       </div>
 
       {/* Desktop Navigation Bar */}
-      <nav className="hidden lg:block bg-blue-950 text-white px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between text-sm font-medium overflow-x-auto py-1">
-          <div className="flex items-center gap-1">
+      <nav className="hidden lg:block bg-blue-950 text-white px-3 lg:px-6 xl:px-10">
+        <div className="w-full max-w-[1920px] mx-auto py-1.5">
+          <div className="flex flex-wrap items-center justify-center xl:justify-between gap-1 text-xs xl:text-[13px] 2xl:text-sm font-medium">
             {navItems.map((item) => {
               const active = currentRoute === item.id;
               return (
@@ -185,7 +185,7 @@ export function PublicHeader({
                   key={item.id}
                   type="button"
                   onClick={() => onRouteChange(item.id)}
-                  className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 xl:px-3 2xl:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-orange-600 text-white font-bold shadow-xs'
                       : 'hover:bg-blue-900/80 text-blue-100 hover:text-white'

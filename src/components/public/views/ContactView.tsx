@@ -9,7 +9,7 @@ interface ContactViewProps {
 
 export function ContactView({ settings: s, onOpenLogin }: ContactViewProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-12">
       <div className="bg-gradient-to-r from-blue-950 to-slate-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">संपर्क माहिती</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">नॅशनल मराठी विद्यालय, सिल्लोड</h1>

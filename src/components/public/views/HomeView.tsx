@@ -63,17 +63,17 @@ export function HomeView({
   return (
     <div className="space-y-10 sm:space-y-16 pb-10 sm:pb-16">
       {/* Hero Section with Vibrant Emerald/Indigo/Orange Gradient & Larger School Name */}
-      <section className="relative bg-indigo-950 bg-gradient-to-tr from-indigo-950 via-blue-900 to-emerald-950 text-white overflow-hidden py-10 sm:py-20 lg:py-28 shadow-2xl">
+      <section className="relative bg-indigo-950 bg-gradient-to-tr from-indigo-950 via-blue-900 to-emerald-950 text-white overflow-hidden py-10 sm:py-16 lg:py-20 xl:py-24 shadow-2xl">
         <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#f97316_1px,transparent_1px)] [background-size:20px_20px]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-4 sm:space-y-6 min-w-0">
             <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-orange-500/25 border border-orange-400/40 text-orange-300 text-[11px] sm:text-xs font-bold uppercase tracking-widest shadow-xs">
               {s.tagline || 'ज्ञान, संस्कार आणि प्रगतीचे केंद्र'}
             </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-wide leading-tight text-white drop-shadow-md break-words">
+            <h1 className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-bold tracking-wide leading-tight text-white drop-shadow-md break-words">
               {s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड'}
             </h1>
-            <p className="text-blue-100 text-sm sm:text-lg leading-relaxed max-w-2xl font-light">
+            <p className="text-blue-100 text-sm sm:text-lg leading-relaxed max-w-3xl font-light">
               {s.welcome_message ||
                 'सिल्लोड तालुक्यातील अग्रगण्य मराठी माध्यमाची शाळा म्हणून आम्ही विद्यार्थ्यांच्या सर्वांगीण विकासासाठी कटिबद्ध आहोत.'}
             </p>
@@ -133,7 +133,7 @@ export function HomeView({
       </section>
 
       {/* Stats Bar */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 sm:-mt-12 relative z-20">
+      <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 -mt-6 sm:-mt-12 relative z-20">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xl sm:shadow-2xl flex items-center gap-2.5 sm:gap-4 min-w-0 transition-transform hover:-translate-y-1">
             <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-blue-500/15 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -176,7 +176,7 @@ export function HomeView({
 
       {/* Pinned Greeting Banners (Admin Controlled) */}
       {homeGreetingBanners.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
+        <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-bold text-orange-600 uppercase tracking-widest flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> विशेष शुभेच्छा संदेश
@@ -236,7 +236,7 @@ export function HomeView({
       )}
 
       {/* Sanstha Leadership: President & Secretary (PNG-ready Showcase) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+      <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">
@@ -316,7 +316,7 @@ export function HomeView({
         </div>
 
         {committeeMembers.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4">
             {committeeMembers.slice(0, 8).map((member, idx) => (
               <div
                 key={member.id || idx}
@@ -347,7 +347,7 @@ export function HomeView({
       </section>
 
       {/* Notices Preview & Quick Features */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
             <div>
@@ -388,7 +388,7 @@ export function HomeView({
       </section>
 
       {/* Interactive Photo Slideshow Gallery Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+      <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-6 sm:space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">शाळेतील आठवणी</p>
@@ -404,7 +404,7 @@ export function HomeView({
         </div>
 
         {/* Large Featured Slideshow Container */}
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 aspect-[4/3] sm:aspect-[16/7] bg-slate-900 group">
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 aspect-[4/3] sm:aspect-[16/7] lg:aspect-[21/8] lg:max-h-[540px] bg-slate-900 group">
           <img
             src={getGoogleDriveDirectUrl(slideItems[currentSlide]?.media_url || heroImg)}
             alt="Gallery Slide"

@@ -12,7 +12,7 @@ interface AcademicsViewProps {
 
 export function AcademicsView({ settings: s, exams, materials, quizzes, onStartQuiz }: AcademicsViewProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-12">
       <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">शैक्षणिक विभाग</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">अभ्यासक्रम, मूल्यांकन व परीक्षा प्रणाली</h1>
@@ -56,7 +56,7 @@ export function AcademicsView({ settings: s, exams, materials, quizzes, onStartQ
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <Calendar className="w-5 h-5 text-orange-600 shrink-0" /> आगामी व चालू परीक्षा वेळापत्रक
         </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {exams.slice(0, 6).map((ex) => (
             <div key={ex.id} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
               <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">{ex.exam_type}</span>

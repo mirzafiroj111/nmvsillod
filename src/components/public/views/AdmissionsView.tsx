@@ -91,7 +91,7 @@ export function AdmissionsView() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12 print:max-w-none print:p-0 print:m-0 print:space-y-0">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-12 print:max-w-none print:p-0 print:m-0 print:space-y-0">
       <div className="bg-gradient-to-r from-orange-900 to-amber-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4 no-print">
         <p className="text-xs font-semibold text-orange-300 uppercase tracking-widest">प्रवेश प्रक्रिया</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">शैक्षणिक वर्ष २०२६-२७ नवीन प्रवेश अर्ज</h1>

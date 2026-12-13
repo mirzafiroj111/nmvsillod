@@ -32,7 +32,7 @@ export function AboutView({ settings: s }: AboutViewProps) {
   const activities = (s.activities_text || '').split('\n').filter(Boolean);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 sm:space-y-16">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-10 sm:space-y-16">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">आमची शाळा</p>
@@ -191,7 +191,7 @@ export function AboutView({ settings: s }: AboutViewProps) {
         </div>
 
         {committeeMembers.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5">
             {committeeMembers.map((member, idx) => (
               <div
                 key={member.id || idx}

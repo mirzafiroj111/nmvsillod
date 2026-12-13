@@ -57,7 +57,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-10">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-red-950 to-blue-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">
@@ -118,7 +118,7 @@ export function GovtOrdersView({ settings: s }: { settings: Record<string, strin
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid xl:grid-cols-2 gap-4">
           {filtered.map((order) => {
             const safeUrl = toSafeHttpUrl(order.url);
             if (!safeUrl) return null;

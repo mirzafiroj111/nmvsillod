@@ -181,7 +181,7 @@ export default function App() {
           </div>
 
           <footer className="bg-blue-950 text-blue-200 py-6 sm:py-8 border-t border-blue-900 no-print">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
+            <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <SchoolCrest className="w-7 h-7 shrink-0" logoUrl={s.school_logo} />
                 <span>

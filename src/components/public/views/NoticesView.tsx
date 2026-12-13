@@ -8,7 +8,7 @@ interface NoticesViewProps {
 
 export function NoticesView({ notices }: NoticesViewProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
+    <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 space-y-8 sm:space-y-10">
       <div className="bg-gradient-to-r from-blue-900 to-slate-950 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-12 shadow-xl space-y-3 sm:space-y-4">
         <p className="text-xs font-semibold text-orange-400 uppercase tracking-widest">सूचना फलक</p>
         <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight">शाळेच्या ताज्या सूचना व परिपत्रके</h1>
@@ -17,7 +17,7 @@ export function NoticesView({ notices }: NoticesViewProps) {
         </p>
       </div>
 
-      <div className="space-y-4 max-w-4xl mx-auto">
+      <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6">
         {notices.map((n) => (
           <div key={n.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-3 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
