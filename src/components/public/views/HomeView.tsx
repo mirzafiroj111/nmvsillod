@@ -63,7 +63,7 @@ export function HomeView({
   return (
     <div className="space-y-10 sm:space-y-16 pb-10 sm:pb-16">
       {/* Hero Section with Vibrant Emerald/Indigo/Orange Gradient & Larger School Name */}
-      <section className="relative bg-gradient-to-tr from-indigo-950 via-blue-900 to-emerald-950 text-white overflow-hidden py-10 sm:py-20 lg:py-28 shadow-2xl">
+      <section className="relative bg-indigo-950 bg-gradient-to-tr from-indigo-950 via-blue-900 to-emerald-950 text-white overflow-hidden py-10 sm:py-20 lg:py-28 shadow-2xl">
         <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#f97316_1px,transparent_1px)] [background-size:20px_20px]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-4 sm:space-y-6 min-w-0">
