@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { DashboardShell } from './components/DashboardShell';
 import { LoginModal } from './components/LoginModal';
 import { SchoolCrest } from './components/SchoolCrest';
+import { InstagramBrandIcon, resolveSocialLinks, WhatsAppBrandIcon } from './components/SocialConnect';
 import { PublicHeader, type PublicPageId } from './components/public/PublicHeader';
 import { AboutView } from './components/public/views/AboutView';
 import { AcademicsView } from './components/public/views/AcademicsView';
@@ -111,6 +112,7 @@ export default function App() {
   const notices = homeData?.notices || [];
   const gallery = homeData?.gallery || [];
   const stats = homeData?.stats || { totalStudents: 8, totalTeachers: 4, totalBooks: 120, totalQuizzes: 5 };
+  const { whatsappChannelUrl, instagramUrl } = resolveSocialLinks(s);
 
   return (
     <>
@@ -190,6 +192,27 @@ export default function App() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                {whatsappChannelUrl && (
+                  <a
+                    href={whatsappChannelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-white font-semibold"
+                  >
+                    <WhatsAppBrandIcon className="w-4 h-4 shrink-0" /> WhatsApp चॅनेल
+                  </a>
+                )}
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-pink-300 hover:text-white font-semibold"
+                  >
+                    <InstagramBrandIcon className="w-4 h-4 shrink-0" /> Instagram
+                  </a>
+                )}
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <span>Website developed by Sahil Mirza · 9011133698</span>
                 <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <button

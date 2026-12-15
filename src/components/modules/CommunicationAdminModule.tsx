@@ -2005,6 +2005,26 @@ export function CommunicationAdminModule({
                   <label className="block text-xs font-semibold mb-1">Google नकाशा ठिकाण (Map Search Query)</label>
                   <input value={settings.map_query || ''} onChange={(e) => setSettings({ ...settings, map_query: e.target.value })} className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">WhatsApp चॅनेल लिंक (WhatsApp Channel URL)</label>
+                  <input
+                    type="url"
+                    placeholder="https://whatsapp.com/channel/..."
+                    value={settings.whatsapp_channel_url || ''}
+                    onChange={(e) => setSettings({ ...settings, whatsapp_channel_url: e.target.value })}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Instagram पेज लिंक (Instagram URL)</label>
+                  <input
+                    type="url"
+                    placeholder="https://www.instagram.com/..."
+                    value={settings.instagram_url || ''}
+                    onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                  />
+                </div>
               </div>
             </div>
 

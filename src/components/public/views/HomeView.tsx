@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Award, BookOpen, Cake, Calendar, ChevronLeft, ChevronRight, Sparkles, User, Users } from 'lucide-react';
+import { Award, BookOpen, Cake, Calendar, ChevronLeft, ChevronRight, ExternalLink, Sparkles, User, Users } from 'lucide-react';
 import type { GalleryItem, Notice, Teacher } from '../../../types';
 import { formatDateDDMMYYYY } from '../../../utils/date';
 import { getGoogleDriveDirectUrl } from '../../../utils/drive';
+import { InstagramBrandIcon, resolveSocialLinks, WhatsAppBrandIcon } from '../../SocialConnect';
 import type { PublicPageId } from '../PublicHeader';
 import { GREETING_BANNER_THEMES, parseGreetingBanners } from './BirthdaysView';
 
@@ -45,6 +46,7 @@ export function HomeView({
   const homeGreetingBanners = parseGreetingBanners(s.greeting_banners).filter(
     (b) => b.is_active && b.show_on_home && b.person_name.trim()
   );
+  const { whatsappChannelUrl, instagramUrl } = resolveSocialLinks(s);
 
   // Slideshow state for photo gallery / banner
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -445,6 +447,73 @@ export function HomeView({
           </button>
         </div>
       </section>
+
+      {/* Official Social Channels at the very end of the front page */}
+      {(whatsappChannelUrl || instagramUrl) && (
+        <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-5">
+          <div>
+            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">थेट संपर्कात राहा</p>
+            <h2 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              शाळेचे अधिकृत सोशल मीडिया चॅनेल्स
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+            {whatsappChannelUrl && (
+              <a
+                href={whatsappChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-emerald-700 bg-gradient-to-r from-emerald-700 via-green-700 to-teal-800 text-white p-5 sm:p-7 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-0.5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6"
+              >
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <WhatsAppBrandIcon className="w-9 h-9 sm:w-11 sm:h-11 text-white" />
+                </div>
+                <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+                  <span className="inline-block px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
+                    अधिकृत WhatsApp Channel
+                  </span>
+                  <h3 className="text-lg sm:text-2xl font-black">
+                    शाळेच्या WhatsApp चॅनेलला जॉईन करा
+                  </h3>
+                  <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                    ताज्या सूचना, परिपत्रके, सुट्ट्या आणि शाळेतील कार्यक्रमांचे अपडेट्स थेट तुमच्या WhatsApp वर मिळवा.
+                  </p>
+                </div>
+                <span className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 shadow-md group-hover:bg-emerald-50">
+                  चॅनेल फॉलो करा <ExternalLink className="w-4 h-4 shrink-0" />
+                </span>
+              </a>
+            )}
+
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-rose-600 bg-gradient-to-r from-fuchsia-700 via-rose-600 to-amber-600 text-white p-5 sm:p-7 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-0.5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6"
+              >
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <InstagramBrandIcon className="w-9 h-9 sm:w-11 sm:h-11 text-white" />
+                </div>
+                <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+                  <span className="inline-block px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
+                    अधिकृत Instagram पेज
+                  </span>
+                  <h3 className="text-lg sm:text-2xl font-black">
+                    @national_marathi_vidyalaya
+                  </h3>
+                  <p className="text-xs sm:text-sm text-rose-100 leading-relaxed">
+                    सांस्कृतिक कार्यक्रम, क्रीडा स्पर्धा, विद्यार्थ्यांचे यश आणि शाळेतील उपक्रमांचे फोटो व रील्स पहा.
+                  </p>
+                </div>
+                <span className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-white text-rose-700 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 shadow-md group-hover:bg-rose-50">
+                  इंस्टाग्राम फॉलो करा <ExternalLink className="w-4 h-4 shrink-0" />
+                </span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

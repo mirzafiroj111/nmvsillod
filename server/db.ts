@@ -645,6 +645,8 @@ async function seedInitialData(): Promise<void> {
     email: 'info@rmvsillod.edu.in',
     office_hours: 'सोमवार ते शनिवार: सकाळी १०:०० ते सायंकाळी ५:००',
     map_query: 'Sillod, Chhatrapati Sambhajinagar, Maharashtra',
+    whatsapp_channel_url: 'https://whatsapp.com/channel/0029VbCutlTJkK76FE06603G',
+    instagram_url: 'https://www.instagram.com/national_marathi_vidyalaya?lqvp=MXFsbnQ0MGdvaDJtNA==',
     hero_image: '/src/assets/images/school_building_hero_1796319757934.jpg',
     principal_image: '/src/assets/images/principal_portrait_1796319759327.jpg',
     president_name: 'मा. अध्यक्ष महोदय',
