@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   Award,
   Bell,
@@ -34,16 +34,37 @@ import {
 import { ROLE_LABELS, type AuthUser, type Language } from '../types';
 import { apiFetch } from '../utils/api';
 import { SchoolCrest } from './SchoolCrest';
-import { AcademicsContentModule } from './modules/AcademicsContentModule';
-import { AdminOverview } from './modules/AdminOverview';
-import { AttendanceModule } from './modules/AttendanceModule';
-import { CommunicationAdminModule } from './modules/CommunicationAdminModule';
-import { ExamsPatModule } from './modules/ExamsPatModule';
-import { IdCardModule } from './modules/IdCardModule';
-import { LeavingCertificateModule } from './modules/LeavingCertificateModule';
-import { ParentStudentPortal } from './modules/ParentStudentPortal';
-import { StudentsModule } from './modules/StudentsModule';
-import { TimetableModule } from './modules/TimetableModule';
+
+const AcademicsContentModule = lazy(() =>
+  import('./modules/AcademicsContentModule').then((m) => ({ default: m.AcademicsContentModule }))
+);
+const AdminOverview = lazy(() =>
+  import('./modules/AdminOverview').then((m) => ({ default: m.AdminOverview }))
+);
+const AttendanceModule = lazy(() =>
+  import('./modules/AttendanceModule').then((m) => ({ default: m.AttendanceModule }))
+);
+const CommunicationAdminModule = lazy(() =>
+  import('./modules/CommunicationAdminModule').then((m) => ({ default: m.CommunicationAdminModule }))
+);
+const ExamsPatModule = lazy(() =>
+  import('./modules/ExamsPatModule').then((m) => ({ default: m.ExamsPatModule }))
+);
+const IdCardModule = lazy(() =>
+  import('./modules/IdCardModule').then((m) => ({ default: m.IdCardModule }))
+);
+const LeavingCertificateModule = lazy(() =>
+  import('./modules/LeavingCertificateModule').then((m) => ({ default: m.LeavingCertificateModule }))
+);
+const ParentStudentPortal = lazy(() =>
+  import('./modules/ParentStudentPortal').then((m) => ({ default: m.ParentStudentPortal }))
+);
+const StudentsModule = lazy(() =>
+  import('./modules/StudentsModule').then((m) => ({ default: m.StudentsModule }))
+);
+const TimetableModule = lazy(() =>
+  import('./modules/TimetableModule').then((m) => ({ default: m.TimetableModule }))
+);
 
 interface DashboardShellProps {
   user: AuthUser;
@@ -328,86 +349,94 @@ export function DashboardShell({
               </button>
             </div>
           )}
-          {isParentOrStudent ? (
-            <ParentStudentPortal user={user} activeTab={activeTab} />
-          ) : (
-            <>
-              {activeTab === 'overview' && (
-                <AdminOverview
-                  user={user}
-                  assignedClasses={assignedClasses}
-                  assignedSubjects={assignedSubjects}
-                  onNavigate={setActiveTab}
-                  onOpenTeacherTimetable={(tid) => {
-                    setTimetableTeacherId(tid);
-                    setActiveTab('timetable');
-                  }}
-                />
-              )}
-              {activeTab === 'timetable' && (
-                <TimetableModule role={user.role} initialTeacherId={timetableTeacherId} />
-              )}
-              {activeTab === 'students' && (
-                <StudentsModule
-                  role={user.role}
-                  assignedClasses={assignedClasses}
-                  onOpenLeavingCertificate={(sid) => {
-                    setLcStudentId(sid);
-                    setActiveTab('leaving-certificates');
-                  }}
-                />
-              )}
-              {activeTab === 'attendance' && (
-                <AttendanceModule role={user.role} assignedClasses={assignedClasses} />
-              )}
-              {activeTab === 'exams' && (
-                <ExamsPatModule role={user.role} assignedClasses={assignedClasses} />
-              )}
-              {activeTab === 'idcards' && (
-                <IdCardModule role={user.role} assignedClasses={assignedClasses} />
-              )}
-              {activeTab === 'leaving-certificates' && isPrincipalOrAdmin && (
-                <LeavingCertificateModule
-                  role={user.role}
-                  initialStudentId={lcStudentId}
-                  onClearInitialStudent={() => setLcStudentId(null)}
-                />
-              )}
-              {(activeTab === 'teachers' ||
-                activeTab === 'users' ||
-                activeTab === 'homework' ||
-                activeTab === 'materials' ||
-                activeTab === 'library' ||
-                activeTab === 'mcq') && (
-                <AcademicsContentModule
-                  initialSection={activeTab}
-                  role={user.role}
-                  currentUserId={user.id}
-                  assignedClasses={assignedClasses}
-                  onOpenTeacherTimetable={(tid) => {
-                    setTimetableTeacherId(tid);
-                    setActiveTab('timetable');
-                  }}
-                />
-              )}
-              {(activeTab === 'notices' ||
-                activeTab === 'whatsapp' ||
-                activeTab === 'gallery' ||
-                activeTab === 'admissions' ||
-                activeTab === 'websites' ||
-                activeTab === 'orders' ||
-                activeTab === 'greetings' ||
-                activeTab === 'settings' ||
-                activeTab === 'backup') && (
-                <CommunicationAdminModule
-                  initialSection={activeTab}
-                  role={user.role}
-                  assignedClasses={assignedClasses}
-                  onSettingsSaved={refreshSettings}
-                />
-              )}
-            </>
-          )}
+          <Suspense
+            fallback={
+              <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 animate-pulse">
+                विभाग लोड होत आहे...
+              </div>
+            }
+          >
+            {isParentOrStudent ? (
+              <ParentStudentPortal user={user} activeTab={activeTab} />
+            ) : (
+              <>
+                {activeTab === 'overview' && (
+                  <AdminOverview
+                    user={user}
+                    assignedClasses={assignedClasses}
+                    assignedSubjects={assignedSubjects}
+                    onNavigate={setActiveTab}
+                    onOpenTeacherTimetable={(tid) => {
+                      setTimetableTeacherId(tid);
+                      setActiveTab('timetable');
+                    }}
+                  />
+                )}
+                {activeTab === 'timetable' && (
+                  <TimetableModule role={user.role} initialTeacherId={timetableTeacherId} />
+                )}
+                {activeTab === 'students' && (
+                  <StudentsModule
+                    role={user.role}
+                    assignedClasses={assignedClasses}
+                    onOpenLeavingCertificate={(sid) => {
+                      setLcStudentId(sid);
+                      setActiveTab('leaving-certificates');
+                    }}
+                  />
+                )}
+                {activeTab === 'attendance' && (
+                  <AttendanceModule role={user.role} assignedClasses={assignedClasses} />
+                )}
+                {activeTab === 'exams' && (
+                  <ExamsPatModule role={user.role} assignedClasses={assignedClasses} />
+                )}
+                {activeTab === 'idcards' && (
+                  <IdCardModule role={user.role} assignedClasses={assignedClasses} />
+                )}
+                {activeTab === 'leaving-certificates' && isPrincipalOrAdmin && (
+                  <LeavingCertificateModule
+                    role={user.role}
+                    initialStudentId={lcStudentId}
+                    onClearInitialStudent={() => setLcStudentId(null)}
+                  />
+                )}
+                {(activeTab === 'teachers' ||
+                  activeTab === 'users' ||
+                  activeTab === 'homework' ||
+                  activeTab === 'materials' ||
+                  activeTab === 'library' ||
+                  activeTab === 'mcq') && (
+                  <AcademicsContentModule
+                    initialSection={activeTab}
+                    role={user.role}
+                    currentUserId={user.id}
+                    assignedClasses={assignedClasses}
+                    onOpenTeacherTimetable={(tid) => {
+                      setTimetableTeacherId(tid);
+                      setActiveTab('timetable');
+                    }}
+                  />
+                )}
+                {(activeTab === 'notices' ||
+                  activeTab === 'whatsapp' ||
+                  activeTab === 'gallery' ||
+                  activeTab === 'admissions' ||
+                  activeTab === 'websites' ||
+                  activeTab === 'orders' ||
+                  activeTab === 'greetings' ||
+                  activeTab === 'settings' ||
+                  activeTab === 'backup') && (
+                  <CommunicationAdminModule
+                    initialSection={activeTab}
+                    role={user.role}
+                    assignedClasses={assignedClasses}
+                    onSettingsSaved={refreshSettings}
+                  />
+                )}
+              </>
+            )}
+          </Suspense>
         </main>
       </div>
 

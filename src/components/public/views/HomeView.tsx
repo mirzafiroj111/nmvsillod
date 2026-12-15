@@ -41,7 +41,7 @@ export function HomeView({
   stats,
   onRouteChange,
 }: HomeViewProps) {
-  const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg';
+  const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.webp';
   const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
   const homeGreetingBanners = parseGreetingBanners(s.greeting_banners).filter(
     (b) => b.is_active && b.show_on_home && b.person_name.trim()
@@ -100,8 +100,9 @@ export function HomeView({
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white/25 aspect-[4/3] bg-slate-900 group">
               <img
                 src={getGoogleDriveDirectUrl(slideItems[currentSlide]?.media_url || heroImg)}
-                alt="School Slide"
+                alt={slideItems[currentSlide]?.title || 'नॅशनल मराठी विद्यालय, सिल्लोड इमारत'}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex flex-col justify-between p-4 sm:p-6">
@@ -111,21 +112,23 @@ export function HomeView({
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-orange-400">{slideItems[currentSlide]?.category || 'परिसर'}</p>
+                  <p className="text-xs font-semibold text-orange-300">{slideItems[currentSlide]?.category || 'परिसर'}</p>
                   <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1">{slideItems[currentSlide]?.title || 'नॅशनल मराठी विद्यालय'}</h3>
                 </div>
               </div>
               <button
                 type="button"
+                aria-label="मागील छायाचित्र"
                 onClick={() => setCurrentSlide((prev) => (prev - 1 + slideItems.length) % slideItems.length)}
-                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
+                aria-label="पुढील छायाचित्र"
                 onClick={() => setCurrentSlide((prev) => (prev + 1) % slideItems.length)}
-                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -143,34 +146,34 @@ export function HomeView({
             </div>
             <div className="min-w-0">
               <p className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">{stats.totalStudents}+</p>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-semibold leading-snug">नोंदणीकृत विद्यार्थी</p>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug">नोंदणीकृत विद्यार्थी</p>
             </div>
           </div>
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xl sm:shadow-2xl flex items-center gap-2.5 sm:gap-4 min-w-0 transition-transform hover:-translate-y-1">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-orange-500/15 text-orange-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-orange-500/15 text-orange-700 dark:text-orange-400 flex items-center justify-center shrink-0">
               <Award className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="min-w-0">
               <p className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">{stats.totalTeachers}+</p>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-semibold leading-snug">अनुभवी शिक्षकवृंद</p>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug">अनुभवी शिक्षकवृंद</p>
             </div>
           </div>
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xl sm:shadow-2xl flex items-center gap-2.5 sm:gap-4 min-w-0 transition-transform hover:-translate-y-1">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="min-w-0">
               <p className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">{stats.totalBooks}+</p>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-semibold leading-snug">ई-ग्रंथालय पुस्तके</p>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug">ई-ग्रंथालय पुस्तके</p>
             </div>
           </div>
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xl sm:shadow-2xl flex items-center gap-2.5 sm:gap-4 min-w-0 transition-transform hover:-translate-y-1">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-purple-500/15 text-purple-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-purple-500/15 text-purple-700 dark:text-purple-400 flex items-center justify-center shrink-0">
               <Award className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="min-w-0">
               <p className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">100%</p>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-semibold leading-snug">गुणवत्तापूर्ण निकाल</p>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug">गुणवत्तापूर्ण निकाल</p>
             </div>
           </div>
         </div>
@@ -241,7 +244,7 @@ export function HomeView({
       <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">
+            <p className="text-xs font-bold text-orange-700 dark:text-orange-400 uppercase tracking-widest">
               {s.mandal_name || 'नॅशनल एज्युकेशन सोसायटी सिल्लोड संचालित'}
             </p>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
@@ -251,7 +254,7 @@ export function HomeView({
           <button
             type="button"
             onClick={() => onRouteChange('about')}
-            className="text-sm font-bold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer inline-flex items-center gap-1"
+            className="text-sm font-bold text-blue-800 dark:text-blue-400 hover:underline cursor-pointer inline-flex items-center gap-1"
           >
             संपूर्ण कार्यकारणी पहा <ChevronRight className="w-4 h-4" />
           </button>
@@ -265,6 +268,8 @@ export function HomeView({
                 <img
                   src={getGoogleDriveDirectUrl(s.president_image)}
                   alt={s.president_name || 'संस्थेचे अध्यक्ष'}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain object-bottom drop-shadow-md"
                 />
@@ -294,6 +299,8 @@ export function HomeView({
                 <img
                   src={getGoogleDriveDirectUrl(s.secretary_image)}
                   alt={s.secretary_name || 'संस्थेचे सचिव'}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain object-bottom drop-shadow-md"
                 />
@@ -329,6 +336,8 @@ export function HomeView({
                     <img
                       src={getGoogleDriveDirectUrl(member.photo_url)}
                       alt={member.name}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain object-bottom"
                     />
@@ -409,13 +418,15 @@ export function HomeView({
         <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 aspect-[4/3] sm:aspect-[16/7] lg:aspect-[21/8] lg:max-h-[540px] bg-slate-900 group">
           <img
             src={getGoogleDriveDirectUrl(slideItems[currentSlide]?.media_url || heroImg)}
-            alt="Gallery Slide"
+            alt={slideItems[currentSlide]?.title || 'शाळा गॅलरी छायाचित्र'}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex flex-col justify-between p-4 sm:p-8 lg:p-12">
             <div className="flex justify-between items-center gap-2">
-              <span className="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-orange-600 text-white text-[11px] sm:text-xs font-bold shadow-md">
+              <span className="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-orange-700 text-white text-[11px] sm:text-xs font-bold shadow-md">
                 {slideItems[currentSlide]?.category || 'शाळा'}
               </span>
               <span className="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] sm:text-xs font-mono-num">
@@ -433,6 +444,7 @@ export function HomeView({
           </div>
           <button
             type="button"
+            aria-label="मागील गॅलरी छायाचित्र"
             onClick={() => setCurrentSlide((prev) => (prev - 1 + slideItems.length) % slideItems.length)}
             className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-md cursor-pointer transition-transform hover:scale-110"
           >
@@ -440,6 +452,7 @@ export function HomeView({
           </button>
           <button
             type="button"
+            aria-label="पुढील गॅलरी छायाचित्र"
             onClick={() => setCurrentSlide((prev) => (prev + 1) % slideItems.length)}
             className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-md cursor-pointer transition-transform hover:scale-110"
           >
@@ -452,7 +465,7 @@ export function HomeView({
       {(whatsappChannelUrl || instagramUrl) && (
         <section className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 space-y-5">
           <div>
-            <p className="text-xs font-bold text-orange-600 uppercase tracking-widest">थेट संपर्कात राहा</p>
+            <p className="text-xs font-bold text-orange-700 dark:text-orange-400 uppercase tracking-widest">थेट संपर्कात राहा</p>
             <h2 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white">
               शाळेचे अधिकृत सोशल मीडिया चॅनेल्स
             </h2>

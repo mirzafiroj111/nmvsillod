@@ -28,6 +28,51 @@ import {
   isPostgres,
 } from './db.ts';
 import { ALLOWED_UPLOAD_EXTENSIONS, getStoredUploadedFile, saveUploadedFile } from './storage.ts';
+import {
+  checkLoginLockout,
+  clearLoginFailures,
+  createCaptchaChallenge,
+  createRateLimiter,
+  recordLoginFailure,
+  sanitizePlainText,
+  toWesternDigits,
+  verifyCaptchaChallenge,
+} from './security.ts';
+
+const loginRateLimiter = createRateLimiter({
+  keyPrefix: 'auth_login',
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 20,
+  message: 'लॉगिनचे खूप जास्त प्रयत्न झाले आहेत. कृपया १५ मिनिटांनंतर पुन्हा प्रयत्न करा.',
+});
+
+const setupAdminLimiter = createRateLimiter({
+  keyPrefix: 'auth_setup',
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 8,
+  message: 'खूप जास्त विनंत्या आल्या आहेत. कृपया थोड्या वेळाने प्रयत्न करा.',
+});
+
+const admissionLimiter = createRateLimiter({
+  keyPrefix: 'public_admission',
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 10,
+  message: 'प्रवेश अर्जाच्या खूप जास्त विनंत्या आल्या आहेत. कृपया १५ मिनिटांनंतर प्रयत्न करा.',
+});
+
+const uploadLimiter = createRateLimiter({
+  keyPrefix: 'public_upload',
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 15,
+  message: 'खूप जास्त फाईल अपलोड विनंत्या आल्या आहेत. कृपया थोड्या वेळाने प्रयत्न करा.',
+});
+
+const publicTrackLimiter = createRateLimiter({
+  keyPrefix: 'public_track',
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 40,
+  message: 'खूप जास्त शोध विनंत्या आल्या आहेत. कृपया थोड्या वेळाने प्रयत्न करा.',
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -263,6 +308,7 @@ export function registerRoutes(app: express.Application) {
 
   app.post(
     '/api/auth/setup-admin',
+    setupAdminLimiter,
     asyncHandler(async (req, res) => {
       if (getEnvAdminPasscode().length > 0) {
         res.status(403).json({ error: 'प्रशासक पासकोड सर्व्हर सेटिंग्जमधून आधीच निश्चित केलेला आहे.' });
@@ -315,8 +361,9 @@ export function registerRoutes(app: express.Application) {
 
   app.post(
     '/api/auth/login',
+    loginRateLimiter,
     asyncHandler(async (req, res) => {
-      const username = String(req.body?.username || '').trim();
+      const username = sanitizePlainText(req.body?.username || '', 80);
       const password = String(req.body?.password || '');
       const expectedRole = req.body?.role ? String(req.body.role) : undefined;
 
@@ -325,9 +372,18 @@ export function registerRoutes(app: express.Application) {
         return;
       }
 
+      const lockout = checkLoginLockout(req, username);
+      if (lockout.locked) {
+        res.status(429).json({
+          error: `सलग चुकीच्या पासवर्डमुळे खाते तात्पुरते लॉक केले आहे. कृपया ${lockout.retryMinutes} मिनिटांनंतर पुन्हा प्रयत्न करा.`,
+        });
+        return;
+      }
+
       const envPass = getEnvAdminPasscode();
       if (envPass.length > 0 && (username === 'admin' || expectedRole === 'super_admin')) {
         if (constantTimeCompareStrings(password, envPass)) {
+          clearLoginFailures(req, username);
           const authUser: AuthUser = {
             id: 0,
             username: 'admin',
@@ -352,6 +408,7 @@ export function registerRoutes(app: express.Application) {
       }>('SELECT id, username, password_hash, role, full_name, ref_id, active FROM users WHERE username = ?', username);
 
       if (!user || !verifyPassword(password, user.password_hash)) {
+        recordLoginFailure(req, username);
         res.status(401).json({ error: 'अवैध युजरनेम किंवा पासवर्ड.' });
         return;
       }
@@ -362,10 +419,12 @@ export function registerRoutes(app: express.Application) {
       }
 
       if (expectedRole && user.role !== expectedRole) {
+        recordLoginFailure(req, username);
         res.status(403).json({ error: 'निवडलेल्या भूमिकेशी (Role) तुमचे खाते जुळत नाही.' });
         return;
       }
 
+      clearLoginFailures(req, username);
       const authUser: AuthUser = {
         id: user.id,
         username: user.username,
@@ -432,7 +491,9 @@ export function registerRoutes(app: express.Application) {
     asyncHandler(async (_req, res) => {
       const today = todayDateStr();
       const settings = await getSettingsObject();
-      const teachers = await dbAll('SELECT * FROM teachers WHERE show_on_home = 1 ORDER BY id ASC');
+      const teachers = await dbAll(
+        'SELECT id, emp_code, full_name, photo_url, qualification, designation, assigned_classes, assigned_subjects, joining_date, bio, show_on_home FROM teachers WHERE show_on_home = 1 ORDER BY id ASC'
+      );
       const notices = await dbAll(
         "SELECT * FROM notices WHERE target_audience IN ('all', 'parents', 'students') AND (expiry_date = '' OR expiry_date >= ?) ORDER BY is_important DESC, notice_date DESC, id DESC LIMIT 12",
         today
@@ -685,6 +746,7 @@ export function registerRoutes(app: express.Application) {
 
   app.post(
     '/api/public/quizzes/:id/submit',
+    publicTrackLimiter,
     asyncHandler(async (req, res) => {
       const id = Number(req.params.id);
       const studentName = String(req.body?.student_name || '').trim();
@@ -753,49 +815,93 @@ export function registerRoutes(app: express.Application) {
     })
   );
 
+  // Public CAPTCHA challenge endpoint for spam-protected public forms
+  app.get(
+    '/api/public/captcha',
+    (_req, res) => {
+      res.json(createCaptchaChallenge());
+    }
+  );
+
   // Public Admission Submission & Tracking
   app.post(
     '/api/admissions',
+    admissionLimiter,
     asyncHandler(async (req, res) => {
-      const {
-        student_name,
-        dob,
-        gender,
-        applying_class,
-        parent_name,
-        parent_mobile,
-        address,
-        previous_school,
-        previous_class,
-        documents_info,
-        document_url,
-      } = req.body || {};
+      const body = req.body || {};
 
-      if (!student_name || !dob || !applying_class || !parent_name || !parent_mobile || !address) {
+      // Honeypot check to trap automated bots
+      if (String(body.website_hp || '').trim().length > 0) {
+        res.status(400).json({ error: 'अवैध विनंती आढळली.' });
+        return;
+      }
+
+      const captchaCheck = verifyCaptchaChallenge(body.captcha_token, body.captcha_answer);
+      if (!captchaCheck.ok) {
+        res.status(400).json({ error: captchaCheck.error });
+        return;
+      }
+
+      const studentName = sanitizePlainText(body.student_name, 120);
+      const dob = sanitizePlainText(body.dob, 30);
+      const gender = sanitizePlainText(body.gender || 'मुलगा', 20);
+      const applyingClass = sanitizePlainText(body.applying_class, 40);
+      const parentName = sanitizePlainText(body.parent_name, 120);
+      const parentMobile = toWesternDigits(sanitizePlainText(body.parent_mobile, 20)).replace(/\D/g, '');
+      const address = sanitizePlainText(body.address, 300);
+      const previousSchool = sanitizePlainText(body.previous_school, 150);
+      const previousClass = sanitizePlainText(body.previous_class, 40);
+      const documentsInfo = sanitizePlainText(body.documents_info, 250);
+      const documentUrl = sanitizePlainText(body.document_url, 300);
+
+      if (!studentName || studentName.length < 2 || !dob || !applyingClass || !parentName || parentName.length < 2 || !parentMobile || !address || address.length < 4) {
         res.status(400).json({ error: 'कृपया सर्व आवश्यक माहिती अचूक भरा.' });
         return;
       }
-      if (!/^[0-9]{10}$/.test(String(parent_mobile).trim())) {
-        res.status(400).json({ error: 'पालकांचा मोबाईल क्रमांक १० अंकी असावा.' });
+      if (!/^[6-9][0-9]{9}$/.test(parentMobile)) {
+        res.status(400).json({ error: 'पालकांचा मोबाईल क्रमांक वैध १० अंकी भारतीय मोबाईल क्र. असावा.' });
+        return;
+      }
+      const normalizedDob = normalizeDateForStorage(dob);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDob) || normalizedDob > todayDateStr()) {
+        res.status(400).json({ error: 'कृपया वैध जन्मतारीख निवडा.' });
+        return;
+      }
+      if (documentUrl && !documentUrl.startsWith('/uploads/') && !/^https:\/\//i.test(documentUrl)) {
+        res.status(400).json({ error: 'कागदपत्राची लिंक अवैध आहे.' });
         return;
       }
 
-      const appNo = `ADM-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+      // Duplicate submission protection for pending applications
+      const existingPending = await dbGet<{ application_no: string }>(
+        "SELECT application_no FROM admissions WHERE LOWER(student_name) = LOWER(?) AND dob = ? AND parent_mobile = ? AND status = 'pending' LIMIT 1",
+        studentName,
+        normalizedDob,
+        parentMobile
+      );
+      if (existingPending) {
+        res.status(409).json({
+          error: `या विद्यार्थ्याचा प्रवेश अर्ज आधीच नोंदवलेला आहे (अर्ज क्र.: ${existingPending.application_no}). कृपया अर्जाची स्थिती तपासा.`,
+        });
+        return;
+      }
+
+      const appNo = `ADM-${new Date().getFullYear()}-${String(crypto.randomInt(1000, 9999))}`;
       const newId = await dbInsert(
         `INSERT INTO admissions (application_no, student_name, dob, gender, applying_class, parent_name, parent_mobile, address, previous_school, previous_class, documents_info, document_url)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         appNo,
-        String(student_name).trim(),
-        String(dob).trim(),
-        String(gender || 'मुलगा'),
-        String(applying_class).trim(),
-        String(parent_name).trim(),
-        String(parent_mobile).trim(),
-        String(address).trim(),
-        String(previous_school || '').trim(),
-        String(previous_class || '').trim(),
-        String(documents_info || '').trim(),
-        String(document_url || '').trim()
+        studentName,
+        normalizedDob,
+        gender,
+        applyingClass,
+        parentName,
+        parentMobile,
+        address,
+        previousSchool,
+        previousClass,
+        documentsInfo,
+        documentUrl
       );
 
       res.status(201).json({
@@ -809,8 +915,13 @@ export function registerRoutes(app: express.Application) {
 
   app.get(
     '/api/admissions/track/:appNo',
+    publicTrackLimiter,
     asyncHandler(async (req, res) => {
-      const appNo = String(req.params.appNo || '').trim().toUpperCase();
+      const appNo = sanitizePlainText(req.params.appNo || '', 40).toUpperCase();
+      if (!/^ADM-\d{4}-\d{4}$/.test(appNo)) {
+        res.status(400).json({ error: 'कृपया वैध अर्ज क्रमांक टाका (उदा. ADM-2026-1234).' });
+        return;
+      }
       const row = await dbGet(
         'SELECT application_no, student_name, applying_class, parent_name, status, remarks, created_at, updated_at FROM admissions WHERE application_no = ?',
         appNo
@@ -826,6 +937,7 @@ export function registerRoutes(app: express.Application) {
   // Public admission document upload (Supabase Storage or local fallback)
   app.post(
     '/api/admissions/upload',
+    uploadLimiter,
     upload.single('file'),
     asyncHandler(async (req, res) => {
       if (!req.file) {
@@ -873,6 +985,13 @@ export function registerRoutes(app: express.Application) {
       if (!updates || typeof updates !== 'object') {
         res.status(400).json({ error: 'अवैध माहिती.' });
         return;
+      }
+      if (typeof updates.ga_measurement_id === 'string') {
+        const ga = updates.ga_measurement_id.trim();
+        if (ga && !/^(G|GT|AW)-[A-Z0-9]{4,18}$/i.test(ga)) {
+          res.status(400).json({ error: 'Google Analytics ID स्वरूप अवैध आहे (उदा. G-XXXXXXXXXX).' });
+          return;
+        }
       }
       await dbTransaction(async (tx) => {
         for (const [k, v] of Object.entries(updates)) {
@@ -1832,6 +1951,11 @@ export function registerRoutes(app: express.Application) {
       }
       if (String(password).length < 6) {
         res.status(400).json({ error: 'पासवर्ड किमान ६ अक्षरांचा असावा.' });
+        return;
+      }
+      const allowedRoles: UserRole[] = ['super_admin', 'principal', 'teacher', 'parent', 'student'];
+      if (!allowedRoles.includes(role as UserRole)) {
+        res.status(400).json({ error: 'अवैध वापरकर्ता भूमिका (Role).' });
         return;
       }
       if (req.user!.role === 'principal' && role === 'super_admin') {

@@ -70,15 +70,17 @@ export function GalleryView({ gallery }: GalleryViewProps) {
                 <img
                   src={g.media_url}
                   alt={g.title}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               )}
             </div>
             <div className="p-4 sm:p-5">
-              <p className="text-xs text-orange-600 font-semibold">{g.category} · {formatDateDDMMYYYY(g.event_date)}</p>
+              <p className="text-xs text-orange-700 dark:text-orange-400 font-semibold">{g.category} · {formatDateDDMMYYYY(g.event_date)}</p>
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1 line-clamp-1">{g.title}</h3>
-              {g.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{g.description}</p>}
+              {g.description && <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">{g.description}</p>}
             </div>
           </button>
         ))}
@@ -90,9 +92,9 @@ export function GalleryView({ gallery }: GalleryViewProps) {
             <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 dark:border-slate-800">
               <div className="min-w-0">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">{lightbox.title}</h3>
-                <p className="text-xs text-slate-500">{lightbox.category} · {formatDateDDMMYYYY(lightbox.event_date)}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">{lightbox.category} · {formatDateDDMMYYYY(lightbox.event_date)}</p>
               </div>
-              <button type="button" onClick={() => setLightbox(null)} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+              <button type="button" onClick={() => setLightbox(null)} aria-label="पॉपअप बंद करा" className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>

@@ -647,8 +647,9 @@ async function seedInitialData(): Promise<void> {
     map_query: 'Sillod, Chhatrapati Sambhajinagar, Maharashtra',
     whatsapp_channel_url: 'https://whatsapp.com/channel/0029VbCutlTJkK76FE06603G',
     instagram_url: 'https://www.instagram.com/national_marathi_vidyalaya?lqvp=MXFsbnQ0MGdvaDJtNA==',
-    hero_image: '/src/assets/images/school_building_hero_1796319757934.jpg',
-    principal_image: '/src/assets/images/principal_portrait_1796319759327.jpg',
+    ga_measurement_id: '',
+    hero_image: '/src/assets/images/school_building_hero_1796319757934.webp',
+    principal_image: '/src/assets/images/principal_portrait_1796319759327.webp',
     president_name: 'मा. अध्यक्ष महोदय',
     president_designation: 'अध्यक्ष, नॅशनल एज्युकेशन सोसायटी सिल्लोड',
     president_image: '',
@@ -930,10 +931,10 @@ async function seedInitialData(): Promise<void> {
     const galCount = Number((await tx.get<{ c: number }>('SELECT COUNT(*) as c FROM gallery'))?.c || 0);
     if (galCount === 0) {
       const items = [
-        ['शाळेची मुख्य इमारत व हिरवागार परिसर', 'शाळेतील विविध कार्यक्रम', 'photo', '/src/assets/images/school_building_hero_1796319757934.jpg', '2026-06-15', 'नॅशनल मराठी विद्यालय, सिल्लोड मुख्य प्रांगण'],
-        ['स्मार्ट वर्गातील आनंददायी अध्ययन', 'वर्गातील उपक्रम', 'photo', '/src/assets/images/school_classroom_learning_1796319757700.jpg', '2026-08-10', 'विद्यार्थ्यांचे नियमित अध्यापन व गटचर्चा'],
-        ['तांत्रिक व विज्ञान प्रदर्शन २०२६', 'विज्ञान प्रदर्शन', 'photo', '/src/assets/images/school_science_lab_1796319757843.jpg', '2026-09-14', 'सौरऊर्जा व सूक्ष्मदर्शक प्रकल्प सादरीकरण'],
-        ['वार्षिक क्रीडा महोत्सव व सांस्कृतिक कार्यक्रम', 'क्रीडा स्पर्धा', 'photo', '/src/assets/images/school_sports_cultural_1796319758467.jpg', '2026-01-26', 'कबड्डी, धावण्याच्या शर्यती व लेझीम नृत्य'],
+        ['शाळेची मुख्य इमारत व हिरवागार परिसर', 'शाळेतील विविध कार्यक्रम', 'photo', '/src/assets/images/school_building_hero_1796319757934.webp', '2026-06-15', 'नॅशनल मराठी विद्यालय, सिल्लोड मुख्य प्रांगण'],
+        ['स्मार्ट वर्गातील आनंददायी अध्ययन', 'वर्गातील उपक्रम', 'photo', '/src/assets/images/school_classroom_learning_1796319757700.webp', '2026-08-10', 'विद्यार्थ्यांचे नियमित अध्यापन व गटचर्चा'],
+        ['तांत्रिक व विज्ञान प्रदर्शन २०२६', 'विज्ञान प्रदर्शन', 'photo', '/src/assets/images/school_science_lab_1796319757843.webp', '2026-09-14', 'सौरऊर्जा व सूक्ष्मदर्शक प्रकल्प सादरीकरण'],
+        ['वार्षिक क्रीडा महोत्सव व सांस्कृतिक कार्यक्रम', 'क्रीडा स्पर्धा', 'photo', '/src/assets/images/school_sports_cultural_1796319758467.webp', '2026-01-26', 'कबड्डी, धावण्याच्या शर्यती व लेझीम नृत्य'],
       ];
       for (const g of items) {
         await tx.run(

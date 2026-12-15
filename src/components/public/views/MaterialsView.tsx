@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Download, ExternalLink, MessageSquare, Search } from 'lucide-react';
 import { MATERIAL_TYPES, SCHOOL_CLASSES, SCHOOL_SUBJECTS, type LibraryBook, type StudyMaterial } from '../../../types';
 import { apiFetch } from '../../../utils/api';
+import { toSafeHttpUrl } from './WebsitesView';
 
 interface MaterialsViewProps {
   materials: StudyMaterial[];
@@ -128,13 +129,13 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
               <div key={m.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-900 text-[11px] font-bold">
                       {MATERIAL_TYPES[m.material_type] || m.material_type}
                     </span>
-                    <span className="text-xs text-slate-500 font-semibold">{m.class_name}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold">{m.class_name}</span>
                   </div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white break-words">{m.title}</h3>
-                  <p className="text-xs text-slate-500">विषय: {m.subject} {m.chapter ? `· ${m.chapter}` : ''}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">विषय: {m.subject} {m.chapter ? `· ${m.chapter}` : ''}</p>
                   {m.description && <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{m.description}</p>}
                 </div>
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -145,9 +146,9 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
                   >
                     <MessageSquare className="w-3.5 h-3.5" /> व्हॉट्सअँप शेअर
                   </button>
-                  {m.url_or_file && (
+                  {m.url_or_file && (m.url_or_file.startsWith('/') || toSafeHttpUrl(m.url_or_file)) && (
                     <a
-                      href={m.url_or_file}
+                      href={m.url_or_file.startsWith('/') ? m.url_or_file : (toSafeHttpUrl(m.url_or_file) || '#')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold inline-flex items-center gap-1.5"
@@ -164,7 +165,7 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
         <div className="space-y-6">
           <div className="max-w-md">
             <div className="relative">
-              <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-500" />
               <input
                 type="text"
                 value={libSearch}
@@ -179,13 +180,13 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
             {filteredBooks.map((b) => (
               <div key={b.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between min-w-0">
                 <div className="space-y-2">
-                  <span className="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">{b.category}</span>
+                  <span className="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">{b.category}</span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white line-clamp-2">{b.title}</h3>
-                  <p className="text-xs text-slate-500">लेखक: {b.author || 'अज्ञात'}</p>
-                  <p className="text-xs text-slate-500">वर्ग: {b.class_name} · विषय: {b.subject}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">लेखक: {b.author || 'अज्ञात'}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">वर्ग: {b.class_name} · विषय: {b.subject}</p>
                 </div>
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-slate-500">
+                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
                     <span className="tabular-nums">डाउनलोड: {b.downloads || 0}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -200,8 +201,9 @@ export function MaterialsView({ materials, books }: MaterialsViewProps) {
                       type="button"
                       onClick={async () => {
                         await apiFetch(`/api/public/library/${b.id}/download`, { method: 'POST' });
-                        if (b.file_url) {
-                          window.open(b.file_url, '_blank');
+                        const safeTarget = b.file_url?.startsWith('/') ? b.file_url : toSafeHttpUrl(b.file_url || '');
+                        if (safeTarget) {
+                          window.open(safeTarget, '_blank', 'noopener,noreferrer');
                         }
                       }}
                       className="flex-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"

@@ -25,7 +25,7 @@ interface AboutViewProps {
 }
 
 export function AboutView({ settings: s }: AboutViewProps) {
-  const heroImg = getGoogleDriveDirectUrl(s.hero_image || '/src/assets/images/school_building_hero_1796319757934.jpg');
+  const heroImg = getGoogleDriveDirectUrl(s.hero_image || '/src/assets/images/school_building_hero_1796319757934.webp');
   const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
 
   const features = (s.features_text || '').split('\n').filter(Boolean);
@@ -57,17 +57,24 @@ export function AboutView({ settings: s }: AboutViewProps) {
           </p>
           <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 pt-2">
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <p className="text-xs text-slate-500">UDISE क्रमांक</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">UDISE क्रमांक</p>
               <p className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">{s.udise_code || '27190800105'}</p>
             </div>
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <p className="text-xs text-slate-500">व्यवस्थापन मंडळ</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">व्यवस्थापन मंडळ</p>
               <p className="text-sm font-bold text-slate-900 dark:text-white">{s.mandal_name || 'नॅशनल एज्युकेशन सोसायटी सिल्लोड'}</p>
             </div>
           </div>
         </div>
         <div className="lg:col-span-6 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-slate-200 dark:border-slate-800 aspect-[4/3]">
-          <img src={heroImg} alt="School" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+          <img
+            src={heroImg}
+            alt={`${s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड'} इमारत`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
         </div>
       </div>
 
@@ -202,6 +209,8 @@ export function AboutView({ settings: s }: AboutViewProps) {
                     <img
                       src={getGoogleDriveDirectUrl(member.photo_url)}
                       alt={member.name}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain object-bottom"
                     />
@@ -213,7 +222,7 @@ export function AboutView({ settings: s }: AboutViewProps) {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white break-words">{member.name}</h3>
-                  <p className="text-[11px] sm:text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5 break-words">{member.designation}</p>
+                  <p className="text-[11px] sm:text-xs font-semibold text-orange-700 dark:text-orange-400 mt-0.5 break-words">{member.designation}</p>
                 </div>
               </div>
             ))}

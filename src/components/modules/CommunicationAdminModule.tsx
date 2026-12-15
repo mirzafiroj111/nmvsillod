@@ -2025,6 +2025,16 @@ export function CommunicationAdminModule({
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold mb-1">Google Analytics 4 ID (ऐच्छिक — कुकी संमतीनुसार)</label>
+                  <input
+                    type="text"
+                    placeholder="G-XXXXXXXXXX"
+                    value={settings.ga_measurement_id || ''}
+                    onChange={(e) => setSettings({ ...settings, ga_measurement_id: e.target.value })}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono-num"
+                  />
+                </div>
               </div>
             </div>
 

@@ -1,0 +1,22 @@
+{
+  "name": "नॅशनल मराठी विद्यालय, सिल्लोड",
+  "short_name": "NMV सिल्लोड",
+  "description": "नॅशनल मराठी विद्यालय, सिल्लोड – स्मार्ट डिजिटल स्कूल व्यवस्थापन प्रणाली",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "lang": "mr",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

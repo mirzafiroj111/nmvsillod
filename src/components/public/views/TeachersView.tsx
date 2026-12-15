@@ -39,7 +39,7 @@ export function TeachersView({ teachers }: TeachersViewProps) {
               <div>
                 <div className="aspect-[4/3] bg-slate-200 dark:bg-slate-800 relative overflow-hidden">
                   {t.photo_url ? (
-                    <img src={t.photo_url} alt={t.full_name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    <img src={t.photo_url} alt={t.full_name} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-blue-900 text-white font-black text-3xl">
                       {t.full_name.slice(0, 2)}
@@ -50,13 +50,13 @@ export function TeachersView({ teachers }: TeachersViewProps) {
                   </span>
                 </div>
                 <div className="p-4 sm:p-5 space-y-2">
-                  <span className="text-xs font-semibold text-orange-600">{t.designation || 'सहशिक्षक'}</span>
+                  <span className="text-xs font-semibold text-orange-700 dark:text-orange-400">{t.designation || 'सहशिक्षक'}</span>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">{t.full_name}</h3>
-                  <p className="text-xs text-slate-500">{t.qualification || 'पदवीधर'}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{t.qualification || 'पदवीधर'}</p>
                   {t.bio && <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 pt-1">{t.bio}</p>}
                 </div>
               </div>
-              <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 dark:border-slate-800/80 mt-3 sm:mt-4 text-xs space-y-1 text-slate-500">
+              <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 dark:border-slate-800/80 mt-3 sm:mt-4 text-xs space-y-1 text-slate-600 dark:text-slate-300">
                 <p>वर्ग: {classes.join(', ') || 'सर्व'}</p>
                 <p>विषय: {subjects.join(', ') || 'सर्व'}</p>
               </div>

@@ -4,6 +4,7 @@ import type { Express } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { dbGet, dbRun, nowTimestampStr, uploadsDir } from './db.ts';
+import { verifyFileMagicBytes } from './security.ts';
 
 export const ALLOWED_UPLOAD_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']);
 
@@ -65,6 +66,9 @@ export async function saveUploadedFile(
   const ext = path.extname(file.originalname).toLowerCase();
   if (!ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
     throw new Error('फक्त PDF, JPG, PNG किंवा WEBP फाईल अपलोड करण्याची परवानगी आहे.');
+  }
+  if (!verifyFileMagicBytes(file.buffer, ext)) {
+    throw new Error('फाईलचे स्वरूप अवैध किंवा असुरक्षित आहे. कृपया खरी PDF किंवा इमेज फाईल अपलोड करा.');
   }
 
   const safeUniqueName = path.basename(`${Date.now()}-${crypto.randomUUID()}${ext}`);

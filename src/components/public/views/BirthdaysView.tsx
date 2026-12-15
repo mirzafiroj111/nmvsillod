@@ -184,6 +184,8 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                         <img
                           src={getGoogleDriveDirectUrl(b.photo_url)}
                           alt={b.person_name}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-contain object-bottom drop-shadow-lg"
                         />
@@ -252,7 +254,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                 आजचे वाढदिवस - विद्यार्थी ({students.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 शाळेतील नोंदणीकृत व अपलोड केलेल्या विद्यार्थ्यांच्या जन्मतारखेवरून (DD/MM/YYYY) स्वयंचलित यादी
               </p>
             </div>
@@ -270,13 +272,13 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
           </div>
         ) : students.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center space-y-3 shadow-xs">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-orange-500 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 flex items-center justify-center">
               <Cake className="w-8 h-8" />
             </div>
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               आज ({todayDisplay}) कोणत्याही विद्यार्थ्याचा वाढदिवस नाही.
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
               शाळेच्या विद्यार्थी व्यवस्थापन किंवा Excel मधून अपलोड केलेल्या विद्यार्थ्यांचा वाढदिवस ज्या दिवशी येईल, त्या दिवशी त्यांचा फोटो, नाव आणि वर्ग येथे आपोआप प्रदर्शित होईल.
             </p>
           </div>
@@ -294,11 +296,13 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                       <img
                         src={getGoogleDriveDirectUrl(st.photo_url)}
                         alt={st.full_name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <User className="w-12 h-12 text-orange-500" />
+                      <User className="w-12 h-12 text-orange-600" />
                     )}
                   </div>
                   <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center shadow-md border-2 border-white dark:border-slate-900">
@@ -317,7 +321,7 @@ export function BirthdaysView({ settings: s }: { settings: Record<string, string
                     {st.class_name} · तुकडी {st.division || 'अ'}
                   </p>
                   {st.dob && (
-                    <p className="text-xs text-slate-500 font-mono-num">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 font-mono-num">
                       जन्मतारीख: {formatDateDDMMYYYY(st.dob)}
                     </p>
                   )}
