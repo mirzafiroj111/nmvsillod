@@ -274,3 +274,199 @@
 .nmv-card-petal:nth-child(7)  { left: 86%; animation-duration: 6.2s; animation-delay: -2.9s; }
 .nmv-card-petal:nth-child(8)  { left: 94%; animation-duration: 7.5s; animation-delay: -5.6s; }
 
+/* 10-Second Website Inauguration Intro (उद्घाटन सोहळा Intro) */
+@keyframes nmv-intro-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nmv-intro-crest-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.35), 0 0 42px rgba(249, 115, 22, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(250, 204, 21, 0.08), 0 0 68px rgba(250, 204, 21, 0.65);
+  }
+}
+
+@keyframes nmv-intro-halo-spin {
+  0% {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
+  }
+}
+
+@keyframes nmv-intro-flame {
+  0%, 100% {
+    transform: scale(1, 1) rotate(-2deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.06, 1.12) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes nmv-intro-ribbon-shine {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(220%, 0, 0);
+  }
+}
+
+@keyframes nmv-intro-curtain-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-102%, 0, 0);
+  }
+}
+
+@keyframes nmv-intro-curtain-right {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(102%, 0, 0);
+  }
+}
+
+@keyframes nmv-intro-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nmv-intro-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.nmv-intro-stage {
+  background-color: #160918;
+  background-image: radial-gradient(circle at 50% 35%, rgba(180, 83, 9, 0.34) 0%, rgba(136, 19, 55, 0.38) 38%, rgba(23, 37, 84, 0.92) 78%, #090612 100%);
+}
+
+.nmv-intro-curtain-panel-left {
+  background-color: #4c0519;
+  background-image: linear-gradient(90deg, #2a0410 0%, #5c0c24 62%, #7c1430 92%, #b45309 100%);
+}
+
+.nmv-intro-curtain-panel-right {
+  background-color: #4c0519;
+  background-image: linear-gradient(270deg, #2a0410 0%, #5c0c24 62%, #7c1430 92%, #b45309 100%);
+}
+
+.nmv-intro-curtain-open-left {
+  animation: nmv-intro-curtain-left 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.nmv-intro-curtain-open-right {
+  animation: nmv-intro-curtain-right 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.nmv-intro-rise {
+  animation: nmv-intro-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nmv-intro-rise-delay-1 {
+  animation: nmv-intro-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.nmv-intro-rise-delay-2 {
+  animation: nmv-intro-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+.nmv-intro-crest-glow {
+  animation: nmv-intro-crest-glow 2.6s ease-in-out infinite;
+}
+
+.nmv-intro-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 680px;
+  height: 680px;
+  max-width: 140vw;
+  max-height: 140vw;
+  border-radius: 9999px;
+  border: 1px dashed rgba(253, 224, 71, 0.28);
+  pointer-events: none;
+  animation: nmv-intro-halo-spin 36s linear infinite;
+}
+
+.nmv-intro-halo-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 480px;
+  height: 480px;
+  max-width: 105vw;
+  max-height: 105vw;
+  border-radius: 9999px;
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  pointer-events: none;
+  animation: nmv-intro-halo-spin 28s linear infinite reverse;
+}
+
+.nmv-intro-flame {
+  transform-origin: 50% 85%;
+  animation: nmv-intro-flame 0.9s ease-in-out infinite;
+}
+
+.nmv-intro-ribbon-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.nmv-intro-ribbon-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: nmv-intro-ribbon-shine 2.4s ease-in-out infinite;
+}
+
+.nmv-intro-progress-bar {
+  transform-origin: left center;
+  animation: nmv-intro-progress 20s linear forwards;
+}
+
+.nmv-intro-exit {
+  animation: nmv-intro-fade-out 1.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nmv-petal,
+  .nmv-card-petal,
+  .nmv-birthday-card,
+  .nmv-intro-halo,
+  .nmv-intro-halo-inner,
+  .nmv-intro-crest-glow,
+  .nmv-intro-flame,
+  .nmv-intro-ribbon-shine::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

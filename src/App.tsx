@@ -6,6 +6,7 @@ import {
   loadSavedConsent,
   type CookieConsentPreferences,
 } from './components/public/CookieConsentBanner';
+import { InaugurationIntro } from './components/public/InaugurationIntro';
 import { PublicHeader } from './components/public/PublicHeader';
 import { HomeView } from './components/public/views/HomeView';
 import {
@@ -128,6 +129,12 @@ export default function App() {
 
   const [cookieConsent, setCookieConsent] = useState<CookieConsentPreferences | null>(() => loadSavedConsent());
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
+  const [showInaugurationIntro, setShowInaugurationIntro] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? resolveRouteFromPathname(window.location.pathname) === 'home' : true
+  );
+  const handleIntroComplete = useCallback(() => {
+    setShowInaugurationIntro(false);
+  }, []);
 
   // Public portal shared state
   const [homeData, setHomeData] = useState<HomePayload | null>(null);
@@ -266,6 +273,7 @@ export default function App() {
                     stats={stats}
                     onRouteChange={(r) => navigatePublic(r)}
                     onOpenLogin={handleOpenLogin}
+                    onReplayIntro={() => setShowInaugurationIntro(true)}
                   />
                 )}
                 {publicRoute === 'about' && <AboutView settings={s} teachers={teachers} />}
@@ -361,6 +369,15 @@ export default function App() {
             />
           )}
         </div>
+      )}
+
+      {showInaugurationIntro && viewMode === 'public' && (
+        <InaugurationIntro
+          schoolName={s.school_name}
+          mandalName={s.mandal_name}
+          schoolLogo={s.school_logo}
+          onComplete={handleIntroComplete}
+        />
       )}
 
       {loginOpen && (

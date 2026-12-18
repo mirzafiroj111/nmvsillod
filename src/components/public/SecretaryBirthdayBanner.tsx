@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Cake, Calendar, MessageSquare, Pause, Play, Sparkles } from 'lucide-react';
+import { Cake, Calendar, MessageSquare, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { getTodayISTParts } from '../../utils/date';
 
-const SECRETARY_BIRTHDAY_POSTER = '/assets/aistudio/Picsart_26-12-19_00-21-36-745_e8eabef5.png';
+export const SECRETARY_BIRTHDAY_POSTER = '/assets/aistudio/Picsart_26-12-19_00-21-36-745_e8eabef5.png';
 const BIRTHDAY_ISO = '2026-12-19';
 const BIRTHDAY_DDMMYYYY = '19/12/2026';
 
-type PetalKind = 'marigold' | 'rose' | 'jasmine' | 'petalOrange' | 'petalRose' | 'petalGold';
+export type PetalKind = 'marigold' | 'rose' | 'jasmine' | 'petalOrange' | 'petalRose' | 'petalGold';
 
-const PETAL_SEQUENCE: PetalKind[] = [
+export const PETAL_SEQUENCE: PetalKind[] = [
   'marigold',
   'petalRose',
   'jasmine',
@@ -39,7 +39,7 @@ const PETAL_SEQUENCE: PetalKind[] = [
   'rose',
 ];
 
-function FlowerGlyph({ kind, sizeClass }: { kind: PetalKind; sizeClass: string }) {
+export function FlowerGlyph({ kind, sizeClass }: { kind: PetalKind; sizeClass: string }) {
   if (kind === 'marigold') {
     return (
       <svg viewBox="0 0 32 32" className={sizeClass} aria-hidden="true">
@@ -156,10 +156,12 @@ export function SecretaryBirthdayBanner({
   schoolName,
   flowerShowerActive,
   onToggleFlowerShower,
+  onReplayIntro,
 }: {
   schoolName?: string;
   flowerShowerActive: boolean;
   onToggleFlowerShower: () => void;
+  onReplayIntro?: () => void;
 }) {
   const [shareMsg, setShareMsg] = useState('');
   const todayIso = getTodayISTParts().iso;
@@ -271,6 +273,15 @@ export function SecretaryBirthdayBanner({
                   </>
                 )}
               </button>
+              {onReplayIntro && (
+                <button
+                  type="button"
+                  onClick={onReplayIntro}
+                  className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-3 rounded-2xl bg-amber-950/35 hover:bg-amber-950/55 border border-yellow-200/45 text-yellow-100 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4 shrink-0" /> उद्घाटन Intro पहा
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -33,6 +33,7 @@ interface HomeViewProps {
   stats: { totalStudents: number; totalTeachers: number; totalBooks: number; totalQuizzes: number };
   onRouteChange: (route: PublicPageId) => void;
   onOpenLogin: (role?: 'super_admin' | 'principal' | 'teacher' | 'parent' | 'student') => void;
+  onReplayIntro?: () => void;
 }
 
 export function HomeView({
@@ -41,6 +42,7 @@ export function HomeView({
   gallery,
   stats,
   onRouteChange,
+  onReplayIntro,
 }: HomeViewProps) {
   const heroImg = s.hero_image || '/src/assets/images/school_building_hero_1796319757934.webp';
   const committeeMembers = parseCommittee(s.sanstha_committee).filter((m) => m.name || m.photo_url);
@@ -187,6 +189,7 @@ export function HomeView({
         schoolName={s.school_name}
         flowerShowerActive={flowerShowerActive}
         onToggleFlowerShower={() => setFlowerShowerActive((prev) => !prev)}
+        onReplayIntro={onReplayIntro}
       />
 
       {/* Pinned Greeting Banners (Admin Controlled) */}
