@@ -303,98 +303,63 @@ export default function App() {
           </div>
 
           <footer className="bg-blue-950 text-blue-100 py-6 sm:py-8 border-t border-blue-900 no-print">
-            <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-4 text-xs">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                  <SchoolCrest className="w-7 h-7 shrink-0" logoUrl={s.school_logo} />
-                  <span>
-                    © {new Date().getFullYear()} {s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड'} ·{' '}
-                    {s.location || 'जि. छत्रपती संभाजीनगर, महाराष्ट्र'}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                  {whatsappChannelUrl && (
-                    <a
-                      href={whatsappChannelUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-white font-semibold"
-                    >
-                      <WhatsAppBrandIcon className="w-4 h-4 shrink-0" /> WhatsApp चॅनेल
-                    </a>
-                  )}
-                  {instagramUrl && (
-                    <a
-                      href={instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-pink-300 hover:text-white font-semibold"
-                    >
-                      <InstagramBrandIcon className="w-4 h-4 shrink-0" /> Instagram
-                    </a>
-                  )}
-                  <span aria-hidden="true" className="hidden sm:inline">·</span>
-                  <span>Website developed by Sahil Mirza · 9011133698</span>
-                  <span aria-hidden="true" className="hidden sm:inline">·</span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLogin('super_admin')}
-                    className="text-orange-300 hover:text-white font-semibold cursor-pointer"
-                  >
-                    प्रशासक लॉगिन
-                  </button>
-                </div>
+            <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <SchoolCrest className="w-7 h-7 shrink-0" logoUrl={s.school_logo} />
+                <span>
+                  © {new Date().getFullYear()} {s.school_name || 'नॅशनल मराठी विद्यालय, सिल्लोड'} ·{' '}
+                  {s.location || 'जि. छत्रपती संभाजीनगर, महाराष्ट्र'}
+                </span>
               </div>
-
-              <div className="pt-3 border-t border-blue-900/80 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-[11px] text-blue-200">
-                <div className="flex flex-wrap items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => navigatePublic('privacy')}
-                    className="hover:text-white underline cursor-pointer"
-                  >
-                    गोपनीयता धोरण (Privacy Policy)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigatePublic('terms')}
-                    className="hover:text-white underline cursor-pointer"
-                  >
-                    अटी व शर्ती (Terms &amp; Conditions)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCookieSettingsOpen(true)}
-                    className="hover:text-white underline cursor-pointer"
-                  >
-                    कुकी सेटिंग्ज (Cookies)
-                  </button>
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                {whatsappChannelUrl && (
                   <a
-                    href="/sitemap.xml"
+                    href={whatsappChannelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-white underline"
+                    className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-white font-semibold"
                   >
-                    Sitemap
+                    <WhatsAppBrandIcon className="w-4 h-4 shrink-0" /> WhatsApp चॅनेल
                   </a>
-                </div>
-                <span className="text-blue-300">सुरक्षित शालेय वेब पोर्टल</span>
+                )}
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-pink-300 hover:text-white font-semibold"
+                  >
+                    <InstagramBrandIcon className="w-4 h-4 shrink-0" /> Instagram
+                  </a>
+                )}
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span>Website developed by Sahil Mirza · 9011133698</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <button
+                  type="button"
+                  onClick={() => handleOpenLogin('super_admin')}
+                  className="text-orange-300 hover:text-white font-semibold cursor-pointer"
+                >
+                  प्रशासक लॉगिन
+                </button>
               </div>
             </div>
           </footer>
 
-          <CookieConsentBanner
-            consent={cookieConsent}
-            forceOpen={cookieSettingsOpen}
-            onCloseForceOpen={() => setCookieSettingsOpen(false)}
-            onChangeConsent={(prefs) => {
-              setCookieConsent(prefs);
-              if (!prefs.analytics) {
-                disableAnalyticsTracking(gaMeasurementId);
-              }
-            }}
-            onNavigate={(r) => navigatePublic(r)}
-          />
+          {(Boolean(gaMeasurementId) || cookieSettingsOpen) && (
+            <CookieConsentBanner
+              consent={cookieConsent}
+              forceOpen={cookieSettingsOpen}
+              onCloseForceOpen={() => setCookieSettingsOpen(false)}
+              onChangeConsent={(prefs) => {
+                setCookieConsent(prefs);
+                if (!prefs.analytics) {
+                  disableAnalyticsTracking(gaMeasurementId);
+                }
+              }}
+              onNavigate={(r) => navigatePublic(r)}
+            />
+          )}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { formatDateDDMMYYYY } from '../../../utils/date';
 import { getGoogleDriveDirectUrl } from '../../../utils/drive';
 import { InstagramBrandIcon, resolveSocialLinks, WhatsAppBrandIcon } from '../../SocialConnect';
 import type { PublicPageId } from '../PublicHeader';
+import { FlowerShowerOverlay, SecretaryBirthdayBanner } from '../SecretaryBirthdayBanner';
 import { GREETING_BANNER_THEMES, parseGreetingBanners } from './BirthdaysView';
 
 interface SansthaMember {
@@ -50,6 +51,7 @@ export function HomeView({
 
   // Slideshow state for photo gallery / banner
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [flowerShowerActive, setFlowerShowerActive] = useState(true);
   const slideItems = gallery.length > 0 ? gallery : [
     { id: 1, title: 'शाळेची मुख्य इमारत', category: 'परिसर', media_type: 'photo', media_url: heroImg, event_date: '२०२६' },
   ];
@@ -64,6 +66,7 @@ export function HomeView({
 
   return (
     <div className="space-y-10 sm:space-y-16 pb-10 sm:pb-16">
+      <FlowerShowerOverlay active={flowerShowerActive} />
       {/* Hero Section with Vibrant Emerald/Indigo/Orange Gradient & Larger School Name */}
       <section className="relative bg-indigo-950 bg-gradient-to-tr from-indigo-950 via-blue-900 to-emerald-950 text-white overflow-hidden py-10 sm:py-16 lg:py-20 xl:py-24 shadow-2xl">
         <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#f97316_1px,transparent_1px)] [background-size:20px_20px]" />
@@ -178,6 +181,13 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {/* Featured Sanstha Secretary Birthday Poster */}
+      <SecretaryBirthdayBanner
+        schoolName={s.school_name}
+        flowerShowerActive={flowerShowerActive}
+        onToggleFlowerShower={() => setFlowerShowerActive((prev) => !prev)}
+      />
 
       {/* Pinned Greeting Banners (Admin Controlled) */}
       {homeGreetingBanners.length > 0 && (
